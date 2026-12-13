@@ -48,7 +48,7 @@ const getHomeOrder = cache(async () => {
     .select("media_id,sort_order,playlists!inner(is_home)")
     .eq("playlists.is_home", true)
     .order("sort_order", { ascending: true });
-  if (error) throw new Error(`โหลดลำดับด่านไม่สำเร็จ: ${error.message}`);
+  if (error) throw new Error(`โหลดลำดับหัวข้อไม่สำเร็จ: ${error.message}`);
   return (data ?? []) as { media_id: string; sort_order: number }[];
 });
 

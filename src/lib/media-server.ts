@@ -90,7 +90,7 @@ export function mapDbError(error: SupabaseLikeError): { message: string; status:
   switch (error?.code) {
     case "23505":
       if (msg.includes("media_episode_no_uq"))
-        return { message: "เลขด่านนี้ถูกใช้แล้ว กรุณาเลือกเลขอื่น", status: 409, field: "episode_no" };
+        return { message: "หมายเลขหัวข้อนี้ถูกใช้แล้ว กรุณาเลือกหมายเลขอื่น", status: 409, field: "episode_no" };
       if (msg.includes("media_slug_uq"))
         return { message: "Slug นี้ถูกใช้แล้ว กรุณาตั้งชื่อใหม่", status: 409, field: "slug" };
       return { message: "ข้อมูลซ้ำกับรายการที่มีอยู่", status: 409 };

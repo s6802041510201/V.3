@@ -1,0 +1,73 @@
+// PATCH /api/admin/playlists/:id แก้ชื่อหรือเลือก Playlist หน้าแรก
+// DELETE /api/admin/playlists/:id ลบ Playlist ที่ไม่ใช่หน้าแรก
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { getCurrentProfile } from "@/lib/auth";
+import { can } from "@/lib/permissions";
+import { createClient } from "@/lib/supabase/server";
+
+const idSchema = z.string().uuid();
+const patchSchema = z.object({
+  name: z.string().trim().min(1, "กรุณาระบุชื่อ Playlist").max(100, "ชื่อ Playlist ยาวเกิน 100 ตัวอักษร").optional(),
+  is_home: z.literal(true).optional(),
+}).refine((value) => value.name !== undefined || value.is_home === true, "ไม่มีข้อมูลที่ต้องการแก้ไข");
+
+type Ctx = { params: Promise<{ id: string }> };
+
+export async function PATCH(request: Request, { params }: Ctx) {
+  const profile = await getCurrentProfile();
+  if (!profile) return NextResponse.json({ error: "กรุณาเข้าสู่ระบบ" }, { status: 401 });
+  if (!can(profile.role, "playlists.manage"))
+    return NextResponse.json({ error: "เฉพาะผู้ดูแลระบบที่จัดการ Playlist ได้" }, { status: 403 });
+
+  const { id } = await params;
+  if (!idSchema.safeParse(id).success) return NextResponse.json({ error: "รหัส Playlist ไม่ถูกต้อง" }, { status: 400 });
+  const parsed = patchSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success)
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง" }, { status: 400 });
+
+  const supabase = await createClient();
+  if (parsed.data.name !== undefined) {
+    const { data, error } = await supabase.from("playlists").update({ name: parsed.data.name }).eq("id", id).select("id");
+    if (error) return NextResponse.json({ error: "เปลี่ยนชื่อ Playlist ไม่สำเร็จ" }, { status: 400 });
+    if (!data?.length) return NextResponse.json({ error: "ไม่พบ Playlist ที่เลือก" }, { status: 404 });
+  }
+
+  if (parsed.data.is_home) {
+    const { error } = await supabase.rpc("set_home_playlist", { p_playlist_id: id });
+    if (error) {
+      const message = error.code === "42883" || error.code === "PGRST202"
+        ? "ยังไม่ได้ติดตั้งฟังก์ชัน Playlist ใน Supabase กรุณารัน supabase/patches/playlist_admin_functions.sql"
+        : error.message.includes("ไม่พบ Playlist")
+          ? "ไม่พบ Playlist ที่เลือก"
+          : "ตั้ง Playlist หน้าแรกไม่สำเร็จ กรุณาตรวจสิทธิ์ Admin และลองอีกครั้ง";
+      return NextResponse.json({ error: message }, { status: error.code === "P0002" ? 404 : 400 });
+    }
+  }
+
+  return NextResponse.json({ ok: true });
+}
+
+export async function DELETE(_request: Request, { params }: Ctx) {
+  const profile = await getCurrentProfile();
+  if (!profile) return NextResponse.json({ error: "กรุณาเข้าสู่ระบบ" }, { status: 401 });
+  if (!can(profile.role, "playlists.manage"))
+    return NextResponse.json({ error: "เฉพาะผู้ดูแลระบบที่จัดการ Playlist ได้" }, { status: 403 });
+
+  const { id } = await params;
+  if (!idSchema.safeParse(id).success) return NextResponse.json({ error: "รหัส Playlist ไม่ถูกต้อง" }, { status: 400 });
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_playlist", { p_playlist_id: id });
+  if (error) {
+    const message = error.code === "42883" || error.code === "PGRST202"
+      ? "ยังไม่ได้ติดตั้งฟังก์ชัน Playlist ใน Supabase กรุณารัน supabase/patches/playlist_admin_functions.sql"
+      : error.message.includes("หน้าแรก")
+        ? "เลือก Playlist หน้าแรกชุดอื่นก่อนลบชุดนี้"
+        : error.message.includes("ไม่พบ")
+          ? "ไม่พบ Playlist ที่เลือก"
+          : "ลบ Playlist ไม่สำเร็จ กรุณาตรวจสิทธิ์ Admin แล้วลองอีกครั้ง";
+    return NextResponse.json({ error: message }, { status: error.code === "P0002" ? 404 : 400 });
+  }
+  return NextResponse.json({ ok: true });
+}

@@ -54,7 +54,7 @@ export default function UploadField({
     setNotice(null);
 
     if (!episodeNo || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
-      setError("กรุณากรอก “เลขด่าน” และ “Slug” ในส่วนข้อมูลหลักก่อน ระบบใช้ตั้งชื่อไฟล์");
+      setError("กรุณากรอก “หมายเลขหัวข้อ” และ “Slug” ในส่วนข้อมูลหลักก่อน ระบบใช้ตั้งชื่อไฟล์");
       return;
     }
     const invalid = validateFile(kind, file);

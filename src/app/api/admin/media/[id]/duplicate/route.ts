@@ -49,7 +49,7 @@ export async function POST(_request: Request, { params }: Ctx) {
       .maybeSingle<{ episode_no: number }>();
     const episode_no = (top?.episode_no ?? 0) + 1;
     if (episode_no > 99)
-      return NextResponse.json({ error: "เลขด่านเต็มแล้ว (สูงสุด 99) ทำสำเนาไม่ได้" }, { status: 400 });
+      return NextResponse.json({ error: "หมายเลขหัวข้อเต็มแล้ว (สูงสุด 99) ทำสำเนาไม่ได้" }, { status: 400 });
 
     const row = {
       ...content,

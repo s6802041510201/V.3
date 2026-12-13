@@ -47,7 +47,7 @@ const FORM_SECTIONS = [
   { id: "sec-main", title: "ข้อมูลหลัก" },
   { id: "sec-files", title: "ไฟล์" },
   { id: "sec-chapters", title: "บท (Chapters)" },
-  { id: "sec-checklist", title: "เช็กลิสต์ของด่าน" },
+  { id: "sec-checklist", title: "เช็กลิสต์ของหัวข้อ" },
   { id: "sec-quiz", title: "แบบฝึก" },
   { id: "sec-sources", title: "แหล่งข้อมูลทางการ" },
   { id: "sec-contacts", title: "ช่องทางติดต่อ" },
@@ -406,7 +406,7 @@ export default function MediaForm({
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
             <label htmlFor="f-episode_no" className={labelClass}>
-              เลขด่าน
+              หมายเลขหัวข้อ
             </label>
             <input
               {...fp("episode_no")}
@@ -418,7 +418,7 @@ export default function MediaForm({
               className={ic("episode_no")}
             />
             {err("episode_no")}
-            <p className={hintClass}>แสดงเป็น &ldquo;ด่าน N&rdquo; ห้ามซ้ำกับด่านอื่น</p>
+            <p className={hintClass}>แสดงเป็น &ldquo;หัวข้อ N&rdquo; และห้ามซ้ำกับหัวข้ออื่น</p>
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="f-slug" className={labelClass}>
@@ -479,7 +479,7 @@ export default function MediaForm({
       <Section
         id="sec-files"
         title="ไฟล์"
-        hint="อัปโหลดตรงจากหน้านี้ ต้องกรอกเลขด่านและ Slug ก่อน ระบบใช้ตั้งชื่อไฟล์ให้อัตโนมัติ (เช่น videos/EP01_icit_169_v1.mp4) ไฟล์ใหม่จะได้เลขเวอร์ชันเพิ่มขึ้นเสมอ ไม่เขียนทับไฟล์เดิม"
+        hint="อัปโหลดตรงจากหน้านี้ ต้องกรอกหมายเลขหัวข้อและ Slug ก่อน ระบบใช้ตั้งชื่อไฟล์ให้อัตโนมัติ (เช่น videos/EP01_icit_169_v1.mp4) ไฟล์ใหม่จะได้เลขเวอร์ชันเพิ่มขึ้นเสมอ ไม่เขียนทับไฟล์เดิม"
       >
         {err("video") ? (
           <p id="f-video-err" className="rounded-lg bg-red/10 px-3 py-2 text-sm text-red-strong">
@@ -615,7 +615,7 @@ export default function MediaForm({
       {/* เช็กลิสต์ */}
       <Section
         id="sec-checklist"
-        title="เช็กลิสต์ของด่าน"
+        title="เช็กลิสต์ของหัวข้อ"
         hint="รายการที่นักศึกษาติ๊กเมื่อทำเสร็จ ลากหรือกดลูกศรเพื่อสลับลำดับได้ (ความคืบหน้าของนักศึกษาจำจากรหัสของแต่ละข้อ ไม่ใช่ลำดับ) แต่หลังเผยแพร่แล้วไม่ควรลบข้อเดิมทิ้ง"
       >
         {err("checklist")}

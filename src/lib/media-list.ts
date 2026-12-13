@@ -18,7 +18,7 @@ export const STATE_FILTER_LABEL: Record<StateFilter, string> = {
 export const SORTS = ["episode", "updated"] as const;
 export type Sort = (typeof SORTS)[number];
 export const SORT_LABEL: Record<Sort, string> = {
-  episode: "เลขด่าน",
+  episode: "หมายเลขหัวข้อ",
   updated: "แก้ไขล่าสุด",
 };
 

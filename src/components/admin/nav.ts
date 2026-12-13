@@ -18,7 +18,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "แดชบอร์ด", icon: "dashboard", group: null, permission: null, ready: true },
   { href: "/admin/media", label: "คลังสื่อ", icon: "library", group: "เนื้อหา", permission: "media.view", ready: true },
   { href: "/admin/media/new", label: "เพิ่มสื่อ", icon: "plus", group: "เนื้อหา", permission: "media.create", ready: true },
-  { href: "/admin/playlists", label: "Playlist", icon: "playlist", group: "เนื้อหา", permission: "playlists.manage", ready: false },
+  { href: "/admin/playlists", label: "Playlist", icon: "playlist", group: "เนื้อหา", permission: "playlists.manage", ready: true },
   { href: "/admin/faqs", label: "FAQ", icon: "faq", group: "เนื้อหา", permission: "faqs.edit", ready: false },
   { href: "/admin/media/trash", label: "ถังขยะ", icon: "trash", group: "เนื้อหา", permission: "media.delete", ready: true },
   { href: "/admin/users", label: "ผู้ใช้", icon: "users", group: "ระบบ", permission: "users.manage", ready: false },

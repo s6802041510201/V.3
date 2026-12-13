@@ -33,7 +33,7 @@ export default async function EditMediaPage({ params }: { params: Promise<{ id: 
         back={{ href: "/admin/media", label: "กลับคลังสื่อ" }}
         title={
           <>
-            ด่าน {media.episode_no}: {media.title}
+            หัวข้อ {media.episode_no}: {media.title}
           </>
         }
         actions={

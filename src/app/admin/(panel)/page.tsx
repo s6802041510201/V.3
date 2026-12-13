@@ -139,7 +139,8 @@ export default async function DashboardPage({
                   ["เพิ่ม/แก้ไขสื่อ", "media.create"],
                   ["เผยแพร่/ตั้งเวลา", "media.publish"],
                   ["ลบและกู้คืนสื่อ", "media.delete"],
-                  ["จัดการ Playlist และผู้ใช้", "users.manage"],
+                  ["จัดการ Playlist", "playlists.manage"],
+                  ["จัดการผู้ใช้", "users.manage"],
                   ["ดูสถิติ", "stats.view"],
                 ] as const
               ).map(([label, perm]) => {

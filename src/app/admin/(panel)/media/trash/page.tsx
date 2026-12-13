@@ -39,7 +39,7 @@ export default async function TrashPage() {
         <table className="w-full min-w-[40rem] text-left text-sm">
           <thead className="border-b border-line bg-canvas text-left text-muted">
             <tr>
-              <th scope="col" className="px-5 py-3.5 font-semibold">ด่าน</th>
+              <th scope="col" className="px-5 py-3.5 font-semibold">หัวข้อ</th>
               <th scope="col" className="px-5 py-3.5 font-semibold">ชื่อเรื่อง</th>
               <th scope="col" className="px-5 py-3.5 font-semibold">ลบเมื่อ</th>
               <th scope="col" className="px-5 py-3.5"><span className="sr-only">การจัดการ</span></th>

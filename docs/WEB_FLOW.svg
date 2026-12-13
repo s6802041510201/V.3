@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1460" viewBox="0 0 1800 1460">
+<defs><marker id="arrowT" markerWidth="12" markerHeight="12" refX="8" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11 Z" fill="#1F8A7A"/></marker><marker id="arrowN" markerWidth="12" markerHeight="12" refX="8" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11 Z" fill="#1F2B5C"/></marker></defs>
+<rect width="1800" height="1460" fill="#F5F7FC"/><rect x="32" y="30" width="1736" height="1400" rx="32" fill="#FFFFFF" stroke="#D8DEEC" stroke-width="2"/><rect x="32" y="30" width="1736" height="18" rx="8" fill="#E8622C"/>
+<text x="80" y="118" text-anchor="start" font-family="Tahoma, Arial, sans-serif" font-size="50" font-weight="700" fill="#1F2B5C">FRESHY QUEST</text>
+<text x="80" y="180" text-anchor="start" font-family="Tahoma, Arial, sans-serif" font-size="34" font-weight="700" fill="#0F1738">ภาพรวมการทำงานของเว็บ</text>
+<text x="1720" y="132" text-anchor="end" font-family="Tahoma, Arial, sans-serif" font-size="25" font-weight="400" fill="#4A5578">เส้นทางนักศึกษาและระบบหลังบ้าน</text>
+<rect x="65" y="205" width="810" height="845" rx="24" fill="#F5F7FC" stroke="#D8DEEC" stroke-width="2"/>
+<text x="101" y="271" text-anchor="start" font-family="Tahoma, Arial, sans-serif" font-size="34" font-weight="700" fill="#1F8A7A">เส้นทางนักศึกษา</text>
+<rect x="170" y="300" width="600" height="108" rx="18" fill="#FFFFFF" stroke="#1F8A7A" stroke-width="3"/>
+<circle cx="212" cy="354" r="23" fill="#1F8A7A"/>
+<text x="212" y="361" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">1</text>
+<text x="500" y="347" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="30" font-weight="700" fill="#0F1738">เปิดเว็บไซต์</text>
+<text x="500" y="384" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#4A5578">เข้าชมได้ทันที ไม่ต้องสมัครสมาชิก</text>
+<line x1="470" y1="415" x2="470" y2="438" stroke="#1F8A7A" stroke-width="5" marker-end="url(#arrowT)"/>
+<rect x="170" y="450" width="600" height="108" rx="18" fill="#FFFFFF" stroke="#1F8A7A" stroke-width="3"/>
+<circle cx="212" cy="504" r="23" fill="#1F8A7A"/>
+<text x="212" y="511" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">2</text>
+<text x="500" y="497" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="30" font-weight="700" fill="#0F1738">เลือกหัวข้อหรือค้นหา</text>
+<text x="500" y="534" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#4A5578">หน้าแรก • หัวข้อทั้งหมด • ค้นหา / FAQ</text>
+<line x1="470" y1="565" x2="470" y2="588" stroke="#1F8A7A" stroke-width="5" marker-end="url(#arrowT)"/>
+<rect x="170" y="600" width="600" height="108" rx="18" fill="#FFFFFF" stroke="#1F8A7A" stroke-width="3"/>
+<circle cx="212" cy="654" r="23" fill="#1F8A7A"/>
+<text x="212" y="661" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">3</text>
+<text x="500" y="647" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="30" font-weight="700" fill="#0F1738">รับชมวิดีโอ</text>
+<text x="500" y="684" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#4A5578">ดูบทในคลิป แหล่งข้อมูล และช่องทางติดต่อ</text>
+<line x1="470" y1="715" x2="470" y2="738" stroke="#1F8A7A" stroke-width="5" marker-end="url(#arrowT)"/>
+<rect x="170" y="750" width="600" height="108" rx="18" fill="#FFFFFF" stroke="#1F8A7A" stroke-width="3"/>
+<circle cx="212" cy="804" r="23" fill="#1F8A7A"/>
+<text x="212" y="811" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">4</text>
+<text x="500" y="797" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="30" font-weight="700" fill="#0F1738">ทำเช็กลิสต์และแบบฝึก</text>
+<text x="500" y="834" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#4A5578">ทบทวนเนื้อหาและตรวจความเข้าใจ</text>
+<line x1="470" y1="865" x2="470" y2="888" stroke="#1F8A7A" stroke-width="5" marker-end="url(#arrowT)"/>
+<rect x="170" y="900" width="600" height="108" rx="18" fill="#FFFFFF" stroke="#1F8A7A" stroke-width="3"/>
+<circle cx="212" cy="954" r="23" fill="#1F8A7A"/>
+<text x="212" y="961" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">5</text>
+<text x="500" y="947" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="30" font-weight="700" fill="#0F1738">บันทึกความคืบหน้า</text>
+<text x="500" y="984" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#4A5578">เก็บในเบราว์เซอร์เครื่องนี้ • ดูต่อได้</text>
+<rect x="925" y="205" width="810" height="845" rx="24" fill="#F5F7FC" stroke="#D8DEEC" stroke-width="2"/>
+<text x="961" y="271" text-anchor="start" font-family="Tahoma, Arial, sans-serif" font-size="34" font-weight="700" fill="#1F2B5C">เส้นทางทีมเนื้อหาและผู้ดูแล</text>
+<rect x="1030" y="300" width="600" height="108" rx="18" fill="#FFFFFF" stroke="#1F2B5C" stroke-width="3"/>
+<circle cx="1072" cy="354" r="23" fill="#1F2B5C"/>
+<text x="1072" y="361" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">1</text>
+<text x="1360" y="347" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="30" font-weight="700" fill="#0F1738">เข้าสู่ระบบหลังบ้าน</text>
+<text x="1360" y="384" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#4A5578">Admin หรือ Teacher ตามสิทธิ์ที่กำหนด</text>
+<line x1="1330" y1="415" x2="1330" y2="438" stroke="#1F2B5C" stroke-width="5" marker-end="url(#arrowN)"/>
+<rect x="1030" y="450" width="600" height="108" rx="18" fill="#FFFFFF" stroke="#1F2B5C" stroke-width="3"/>
+<circle cx="1072" cy="504" r="23" fill="#1F2B5C"/>
+<text x="1072" y="511" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">2</text>
+<text x="1360" y="497" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="30" font-weight="700" fill="#0F1738">จัดทำรายละเอียดหัวข้อ</text>
+<text x="1360" y="534" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#4A5578">Teacher แก้ร่าง • Admin แก้ได้ทุกสถานะ</text>
+<line x1="1330" y1="565" x2="1330" y2="588" stroke="#1F2B5C" stroke-width="5" marker-end="url(#arrowN)"/>
+<rect x="1030" y="600" width="600" height="108" rx="18" fill="#FFFFFF" stroke="#1F2B5C" stroke-width="3"/>
+<circle cx="1072" cy="654" r="23" fill="#1F2B5C"/>
+<text x="1072" y="661" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">3</text>
+<text x="1360" y="647" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="30" font-weight="700" fill="#0F1738">เพิ่มไฟล์ประกอบ</text>
+<text x="1360" y="684" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#4A5578">วิดีโอ 16:9 / 9:16 • ภาพปก • คำบรรยาย</text>
+<line x1="1330" y1="715" x2="1330" y2="738" stroke="#1F2B5C" stroke-width="5" marker-end="url(#arrowN)"/>
+<rect x="1030" y="750" width="600" height="108" rx="18" fill="#FFFFFF" stroke="#1F2B5C" stroke-width="3"/>
+<circle cx="1072" cy="804" r="23" fill="#1F2B5C"/>
+<text x="1072" y="811" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">4</text>
+<text x="1360" y="797" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="30" font-weight="700" fill="#0F1738">Teacher บันทึกฉบับร่าง</text>
+<text x="1360" y="834" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#4A5578">แก้เฉพาะร่าง • ไม่มีสิทธิ์เผยแพร่/จัด Playlist</text>
+<line x1="1330" y1="865" x2="1330" y2="888" stroke="#1F2B5C" stroke-width="5" marker-end="url(#arrowN)"/>
+<rect x="1030" y="900" width="600" height="108" rx="18" fill="#FFFFFF" stroke="#1F2B5C" stroke-width="3"/>
+<circle cx="1072" cy="954" r="23" fill="#1F2B5C"/>
+<text x="1072" y="961" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">5</text>
+<text x="1360" y="947" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="30" font-weight="700" fill="#0F1738">Admin ตรวจและเผยแพร่</text>
+<text x="1360" y="984" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#4A5578">ตรวจเนื้อหา • เผยแพร่/ตั้งเวลา • จัด Playlist</text>
+<rect x="65" y="1080" width="1670" height="282" rx="26" fill="#1F2B5C"/>
+<text x="105" y="1145" text-anchor="start" font-family="Tahoma, Arial, sans-serif" font-size="34" font-weight="700" fill="#FFFFFF">บริการส่วนกลางและการจัดเก็บข้อมูล</text>
+<rect x="105" y="1160" width="470" height="155" rx="18" fill="#FFFFFF"/>
+<text x="340.0" y="1208" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="29" font-weight="700" fill="#1F2B5C">Supabase Auth</text>
+<text x="340.0" y="1260" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#0F1738">ยืนยันตัวตนทีมงาน</text>
+<text x="340.0" y="1295" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#4A5578">ตรวจบทบาท Admin / Teacher</text>
+<rect x="665" y="1160" width="470" height="155" rx="18" fill="#FFFFFF"/>
+<text x="900.0" y="1208" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="29" font-weight="700" fill="#1F2B5C">PostgreSQL + RLS</text>
+<text x="900.0" y="1260" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#0F1738">เก็บหัวข้อและ Playlist</text>
+<text x="900.0" y="1295" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#4A5578">ควบคุมข้อมูลตามสิทธิ์</text>
+<rect x="1225" y="1160" width="470" height="155" rx="18" fill="#FFFFFF"/>
+<text x="1460.0" y="1208" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="29" font-weight="700" fill="#1F2B5C">Supabase Storage</text>
+<text x="1460.0" y="1260" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#0F1738">เก็บไฟล์วิดีโอและภาพ</text>
+<text x="1460.0" y="1295" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="21" font-weight="400" fill="#4A5578">วิดีโอ  •  ปก  •  คำบรรยาย</text>
+<text x="900.0" y="1414" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="25" font-weight="400" fill="#4A5578">ความคืบหน้าของนักศึกษาเก็บในเบราว์เซอร์ ไม่ต้องสมัครสมาชิก</text>
+</svg>

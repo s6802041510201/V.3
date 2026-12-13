@@ -57,7 +57,7 @@ export default async function MediaListPage({
     <div className="space-y-5">
       <AdminPageHeader
         title="คลังสื่อ"
-        description="ค้นหา กรอง และจัดการสื่อทุกด่านที่นี่ กดที่ชื่อเรื่องหรือเมนูท้ายแถวเพื่อแก้ไข"
+        description="ค้นหา กรอง และจัดการสื่อทุกหัวข้อที่นี่ กดที่ชื่อเรื่องหรือเมนูท้ายแถวเพื่อแก้ไข"
         actions={
           <>
             {can(profile.role, "media.delete") ? (
@@ -158,7 +158,7 @@ export default async function MediaListPage({
         <table className="w-full min-w-[34rem] text-left text-sm">
           <thead className="border-b border-line bg-canvas text-left text-muted">
             <tr>
-              <th scope="col" className="px-5 py-3.5 font-semibold">ด่าน</th>
+              <th scope="col" className="px-5 py-3.5 font-semibold">หัวข้อ</th>
               <th scope="col" className="px-5 py-3.5 font-semibold">ชื่อเรื่อง</th>
               <th scope="col" className="hidden px-5 py-3.5 font-semibold sm:table-cell">หมวดหมู่</th>
               <th scope="col" className="px-5 py-3.5 font-semibold">สถานะ</th>

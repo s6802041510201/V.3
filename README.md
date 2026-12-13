@@ -1,63 +1,83 @@
-# FRESHY QUEST (เว็บ + หลังบ้าน CMS)
+# FRESHY QUEST
 
-Next.js (App Router) + Tailwind CSS + Supabase · deploy บน Vercel
+เว็บแอปแนะนำข้อมูลสำหรับนักศึกษาใหม่ พร้อมระบบหลังบ้านสำหรับจัดการสื่อ พัฒนาด้วย Next.js, Tailwind CSS และ Supabase
 
-## สถานะ
+## ภาพรวมสถานะเว็บ
 
-| ช่วง | สถานะ |
+| ส่วน | สถานะจากโค้ดในโปรเจกต์ |
 |---|---|
-| ฐานราก (Supabase client, proxy, สิทธิ์) | เสร็จ |
-| F01 เข้า/ออกระบบ, ลืม/ตั้งรหัสผ่านใหม่, เมนูตามบทบาท | เสร็จ (ยังไม่ได้ทดสอบกับ Supabase จริง) |
-| F02 จัดการสื่อ, F03 อัปโหลด, F04 คลังสื่อ | ยังไม่ได้ทำ |
+| หน้าเว็บนักศึกษา: หน้าแรก แผนที่ด่าน หน้าด่าน ค้นหา และ checklist | มีหน้าและองค์ประกอบหลักแล้ว |
+| เข้าสู่ระบบหลังบ้านและกู้คืนรหัสผ่าน | มีหน้าและ API แล้ว; ต้องตั้งค่า Supabase และทดสอบกับบัญชีจริงก่อนสาธิต |
+| CMS: สร้าง/แก้ไข/ค้นหา/กรอง/จัดการสถานะสื่อ | มีหน้าและ API สำหรับสื่อแล้ว |
+| อัปโหลดสื่อและจัดเก็บไฟล์ | มีส่วนอัปโหลดและการเชื่อม Storage ในโค้ด; การใช้งานจริงขึ้นกับการตั้งค่า Supabase Storage |
+| สิทธิ์ Admin/Editor | มีกฎในแอปและฐานข้อมูล (RLS); หน้าจัดการบัญชีผู้ใช้ยังไม่พบในโปรเจกต์ |
+| เพลย์ลิสต์ | มีหน้า CMS สำหรับสร้างชุด เปลี่ยนชื่อ/ชุดหน้าแรก จัดลำดับ และลบชุดที่ไม่ใช่หน้าแรก; ต้องติดตั้ง SQL patch ใน Supabase |
+| ข้อมูลวิดีโอจริงครบ 10 หัวข้อ | เป็นข้อมูลที่จะเติมตามความพร้อมของสื่อ; ตรวจจำนวนรายการจริงใน Supabase ก่อนนำเสนอ |
 
-## เริ่มใช้งานบน Windows (cmd หรือ PowerShell)
+สถานะนี้เป็นการตรวจจากไฟล์ใน repository ไม่ใช่ผลทดสอบการทำงานกับ Supabase จริง
 
-ต้องติดตั้ง Node.js รุ่น LTS ก่อน (ตรวจด้วย `node -v`)
+## เริ่มใช้งานในเครื่อง
 
-```
-cd C:\Users\Admin\Desktop\kmutnb\2_1\pro\project\freshy-quest
+ต้องติดตั้ง Node.js รุ่น LTS ก่อน จากโฟลเดอร์โปรเจกต์เปิด PowerShell แล้วรัน:
+
+```powershell
 npm install
-copy .env.local.example .env.local
-```
-
-จากนั้นเปิดไฟล์ `.env.local` ด้วย VS Code แล้วใส่ค่าจาก Supabase (ดูขั้นตอนสร้างโปรเจกต์ในเอกสารออกแบบ v2 หัวข้อ (ง) ขั้นที่ 1–4)
-
-```
+Copy-Item .env.local.example .env.local
 npm run dev
 ```
 
-เปิด http://localhost:3000/admin แล้วล็อกอินด้วยบัญชี Admin ที่สร้างไว้ใน Supabase
+กำหนดค่าตัวแปร Supabase ใน `.env.local` แล้วเปิด:
 
-## ก่อนล็อกอินได้ ต้องทำใน Supabase ให้ครบ
+- เว็บนักศึกษา: <http://localhost:3000>
+- เข้าสู่ระบบหลังบ้าน: <http://localhost:3000/admin/login>
 
-1. รัน `supabase/schema.sql` ใน SQL Editor
-2. สร้างผู้ใช้ใน Authentication -> Users (ติ๊ก Auto Confirm User)
-3. ผูกผู้ใช้กับบทบาทด้วยคำสั่ง `insert into public.profiles ...` (มีตัวอย่างในเอกสารออกแบบ v2 ขั้นที่ 3)
-   ถ้าข้ามข้อ 3 จะล็อกอินผ่านแต่ระบบแจ้งว่า "ยังไม่มีสิทธิ์เข้าหลังบ้าน"
+อย่าแชร์หรือ commit `.env.local` เพราะไฟล์นี้มีค่าการเชื่อมต่อส่วนตัว
 
-## โครงสร้างที่ทำแล้ว
+## ตั้งค่า Supabase
 
+1. สร้างโปรเจกต์ Supabase และใส่ `NEXT_PUBLIC_SUPABASE_URL` กับ `NEXT_PUBLIC_SUPABASE_ANON_KEY` ใน `.env.local`
+2. รัน `supabase/schema.sql` ใน SQL Editor (มีโครงสร้าง Playlist CMS รวมอยู่ด้วย)
+3. สร้างผู้ใช้ใน Authentication แล้วผูกบัญชีกับ `public.profiles` และบทบาทใน `public.roles` ตามตัวอย่างใน `supabase/create_first_users.sql`
+4. ตรวจการตั้งค่า Storage bucket และนโยบายสิทธิ์ตาม `supabase/schema.sql`
+5. รีสตาร์ตเซิร์ฟเวอร์พัฒนาเมื่อแก้ `.env.local`
+
+ห้ามเปิดเผย `SUPABASE_SERVICE_ROLE_KEY` หรือใช้ชื่อนี้โดยเติม `NEXT_PUBLIC_` นำหน้า
+
+## เส้นทางหลัก
+
+### เว็บนักศึกษา
+
+- `/` หน้าแรกและ Quest Map
+- `/quests` รายการด่านและตัวกรอง
+- `/quest/[slug]` หน้ารายละเอียด/รับชมด่าน
+- `/search` ค้นหาข้อมูล
+- `/checklist` checklist สำหรับนักศึกษา
+
+### ระบบหลังบ้าน
+
+- `/admin/login` เข้าสู่ระบบ
+- `/admin` แดชบอร์ด
+- `/admin/media` คลังสื่อ
+- `/admin/media/new` เพิ่มสื่อ
+- `/admin/media/[id]` แก้ไขสื่อ
+- `/admin/media/trash` รายการที่ลบและกู้คืน
+- `/admin/media/[id]/preview` ดูตัวอย่างสื่อ
+- `/admin/playlists` สร้างและจัดการ Playlist (Admin)
+
+เอกสารแผนผังระบบและรายการฟังก์ชันอยู่ที่ [docs/WEB_PRESENTATION.md](docs/WEB_PRESENTATION.md)
+
+## คำสั่งที่มี
+
+```powershell
+npm run dev
+npm run build
+npm run lint
 ```
-src/
-├─ proxy.ts                      ต่ออายุเซสชัน + กันคนไม่ล็อกอินเข้า /admin (Next.js 16 เรียก proxy แทน middleware)
-├─ app/
-│  ├─ page.tsx                   หน้าแรกชั่วคราว
-│  ├─ auth/callback/route.ts     ปลายทางลิงก์ในอีเมลรีเซ็ตรหัสผ่าน
-│  ├─ api/auth/{login,logout,forgot-password,reset-password}/route.ts
-│  └─ admin/
-│     ├─ login · forgot-password · reset-password
-│     └─ (panel)/layout.tsx · page.tsx   หน้าที่ต้องล็อกอิน (เมนูตามบทบาท + แดชบอร์ด)
-├─ components/admin/             AuthCard, LogoutButton, nav.ts (รายการเมนู)
-└─ lib/
-   ├─ supabase/{client,server,admin}.ts
-   ├─ auth.ts                    getCurrentProfile / requireProfile / requirePermission
-   └─ permissions.ts             ตารางสิทธิ์ Admin/Editor ที่เดียว (ต้องตรงกับ RLS ใน schema.sql)
-```
 
-## ข้อควรรู้
+## หมายเหตุ
 
-- `.env.local` มีกุญแจลับ ห้ามขึ้น GitHub (create-next-app ใส่ `.env*` ใน `.gitignore` ให้แล้ว)
-- `SUPABASE_SERVICE_ROLE_KEY` ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น (`src/lib/supabase/admin.ts`) ห้ามใส่ตัวแปรขึ้นต้น `NEXT_PUBLIC_`
-- โปรเจกต์นี้ปิด `cacheComponents` ใน `next.config.ts` ไว้ (หลังบ้านเป็นหน้า dynamic ทั้งหมด)
-- ฟอนต์ IBM Plex Sans Thai โหลดจาก Google Fonts ตอน build ต้องต่ออินเทอร์เน็ต
-- อีเมล "ลืมรหัสผ่าน" บน Supabase แพ็กเกจฟรีส่งได้จำกัด ถ้าอีเมลไม่มา ให้ Admin รีเซ็ตรหัสผ่านใน Dashboard
+- หน้าแรกและข้อมูลสื่อเรียก Supabase; หากบริการหยุดชั่วคราวหรือค่าการเชื่อมต่อไม่ถูกต้อง ข้อมูลอาจโหลดไม่สำเร็จ
+- ใช้ `src/lib/permissions.ts` และนโยบาย RLS/trigger ใน `supabase/schema.sql` ควบคุมสิทธิ์ร่วมกัน
+- UI ปัจจุบันมีการจัดการสื่อและ Playlist; ยังไม่พบหน้าจอจัดการบัญชีผู้ใช้
+- หากใช้ Supabase ที่ตั้งค่าไว้ก่อนหน้านี้ ให้รัน `supabase/patches/playlist_admin_functions.sql` ใน SQL Editor ก่อนใช้ Playlist CMS
+- สีและรูปแบบตัวอักษรหลักกำหนดใน `src/app/globals.css`
