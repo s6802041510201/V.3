@@ -1,6 +1,6 @@
 // หน้าแรก Quest Map (UC01): ส่วนหัว + ความคืบหน้า + การ์ดด่านตามลำดับ playlist หน้าแรก
 import Link from "next/link";
-import HeroProgress from "@/components/student/HeroProgress";
+
 import QuestGrid from "@/components/student/QuestGrid";
 import StudentShell from "@/components/student/StudentShell";
 import { HeroArt } from "@/components/ui/Decor";
@@ -76,7 +76,11 @@ function HomeContent({
               ))}
             </dl>
           </div>
-          <HeroProgress quests={quests} />
+          <form action="/search" method="get" role="search" className="rounded-lg bg-surface p-6 text-ink shadow-md">
+            <label htmlFor="home-search" className="block font-semibold text-navy">{t.search.label}</label>
+            <input id="home-search" name="q" type="search" placeholder={t.search.placeholder} className="mt-3 min-h-12 w-full rounded-md border border-line-strong bg-canvas px-4 text-ink" />
+            <button type="submit" className={`${btnAccent} mt-4`}>{t.nav.search}</button>
+          </form>
         </div>
       </section>
 
@@ -87,7 +91,7 @@ function HomeContent({
             {t.home.byCategory}
           </Link>
         </div>
-        <QuestGrid quests={quests} />
+        <QuestGrid quests={quests} showFilter />
       </div>
     </>
   );

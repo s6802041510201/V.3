@@ -3,19 +3,17 @@
 // แบบฝึกท้ายคลิป (ไม่ใช่ข้อสอบวิจัย) ตรวจในเบราว์เซอร์ เฉลยพร้อมคำอธิบาย ผลล่าสุดจำในเครื่อง
 import { useState } from "react";
 import { btnPrimary, btnSecondary } from "@/components/ui/styles";
-import { clearQuizResult, gradeQuiz, saveQuizResult } from "@/lib/progress";
+import { gradeQuiz } from "@/lib/progress";
 import type { QuizQuestion } from "@/lib/quest-types";
-import { useProgress } from "@/lib/use-progress";
 import { useI18n } from "@/lib/i18n/client";
 
 export default function QuizBox({ mediaId, questions }: { mediaId: string; questions: QuizQuestion[] }) {
   const { t } = useI18n();
-  const { progress, update } = useProgress();
-  const saved = progress.quiz[mediaId];
+  const [saved, setSaved] = useState<Record<string, string> | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
 
   const submitted = !!saved;
-  const answers = saved ? saved.answers : draft;
+  const answers = saved ?? draft;
   const allAnswered = questions.every((q) => answers[q.id]);
   const result = submitted ? gradeQuiz(questions, answers) : null;
 
@@ -24,7 +22,7 @@ export default function QuizBox({ mediaId, questions }: { mediaId: string; quest
       onSubmit={(e) => {
         e.preventDefault();
         if (!allAnswered || submitted) return;
-        update((p) => saveQuizResult(p, mediaId, gradeQuiz(questions, draft)));
+        setSaved(draft);
       }}
       className="space-y-6"
     >
@@ -98,7 +96,7 @@ export default function QuizBox({ mediaId, questions }: { mediaId: string; quest
             className={btnSecondary}
             onClick={() => {
               setDraft({});
-              update((p) => clearQuizResult(p, mediaId));
+              setSaved(null);
             }}
           >
             {t.quizBox.again}

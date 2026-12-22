@@ -11,12 +11,14 @@ function safeNext(v: string | null): string {
 export function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const lang = parseLang(searchParams.get("to"));
-  const url = request.nextUrl.clone();
-  const next = new URL(safeNext(searchParams.get("next")), url);
-  url.pathname = next.pathname;
-  url.search = next.search;
-  url.hash = "";
-  const res = NextResponse.redirect(url);
+  const next = new URL(safeNext(searchParams.get("next")), request.nextUrl.origin);
+
+  // ใช้ Location แบบ relative เพื่อคง hostname ที่ผู้ใช้เปิดอยู่ (เช่น localhost)
+  // ไม่ส่งผู้ใช้ไปยัง 0.0.0.0 ซึ่งเป็น address สำหรับ bind server ไม่ใช่ปลายทางใน browser
+  const res = new NextResponse(null, {
+    status: 303,
+    headers: { Location: `${next.pathname}${next.search}` },
+  });
   res.cookies.set(LANG_COOKIE, lang, { path: "/", maxAge: 31536000, sameSite: "lax" });
   return res;
 }

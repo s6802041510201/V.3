@@ -1,12 +1,12 @@
 // เนื้อหาหน้าห้องดูวิดีโอของแต่ละด่าน ใช้ร่วมกันระหว่างหน้านักศึกษา (/quest/[slug]) และหน้าดูตัวอย่างของผู้ดูแล
 // โหมด preview: ไม่เก็บความคืบหน้าจริง ไม่มีลิงก์ย้อนกลับ/ด่านก่อนหน้า-ถัดไป
 import Link from "next/link";
-import ChecklistBox from "@/components/student/ChecklistBox";
 import QuizBox from "@/components/student/QuizBox";
 import WatchRoom from "@/components/student/WatchRoom";
 import { cardClass } from "@/components/ui/styles";
 import { formatDateOnly, formatDuration } from "@/lib/format";
 import { getDict } from "@/lib/i18n/server";
+import { topicCategory, topicCategoryLabel } from "@/lib/topic-categories";
 import { PreviewProvider } from "@/lib/preview";
 import type { QuestDetail, QuestSummary } from "@/lib/quest-types";
 
@@ -25,7 +25,6 @@ export default async function QuestView({
   quest: q,
   prev,
   next,
-  liveIds,
   preview = false,
 }: {
   quest: QuestDetail;
@@ -46,9 +45,7 @@ export default async function QuestView({
       <header className={preview ? "mb-8" : "mb-8"}>
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-md bg-brand px-3 py-1 text-sm font-semibold text-white">{t.grid.level(q.episode_no)}</span>
-          {q.category ? (
-            <span className="rounded-md bg-tint px-3 py-1 text-sm font-medium text-navy">{q.category}</span>
-          ) : null}
+            <span className="rounded-md bg-tint px-3 py-1 text-sm font-medium text-navy">{topicCategoryLabel(topicCategory(q.title, q.category), lang)}</span>
           {q.duration_sec ? (
             <span className="text-sm text-muted">{t.grid.minutes(formatDuration(q.duration_sec))}</span>
           ) : null}
@@ -58,27 +55,15 @@ export default async function QuestView({
       </header>
 
       <WatchRoom
-        mediaId={q.id}
-        episodeNo={q.episode_no}
         title={q.title}
         video169={q.video_169_path}
         video916={q.video_916_path}
         subtitle={q.subtitle_path}
         cover={q.cover_path}
         chapters={q.chapters}
-        durationSec={q.duration_sec}
-        hasQuiz={q.quiz.length > 0}
-        next={next}
-        liveIds={liveIds}
       />
 
       <div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
-        {q.checklist.length > 0 ? (
-          <Block id="checklist-title" title={t.quest.checklist}>
-            <ChecklistBox mediaId={q.id} items={q.checklist} />
-          </Block>
-        ) : null}
-
         {q.quiz.length > 0 ? (
           <Block id="quiz-title" title={t.quest.quiz}>
             <QuizBox mediaId={q.id} questions={q.quiz} />

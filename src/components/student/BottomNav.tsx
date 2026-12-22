@@ -35,13 +35,6 @@ function Icon({ name }: { name: NavIcon }) {
           <rect x="14" y="14" width="7" height="7" rx="1" />
         </svg>
       );
-    case "check":
-      return (
-        <svg {...common}>
-          <rect x="3" y="3" width="18" height="18" rx="3" />
-          <path d="M8 12l3 3 5-6" />
-        </svg>
-      );
     case "search":
       return (
         <svg {...common}>
@@ -61,7 +54,7 @@ export default function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface shadow-[0_-2px_8px_rgba(15,23,56,0.08)] lg:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4">
+      <ul className="mx-auto grid max-w-lg grid-cols-3">
         {STUDENT_NAV.map((item) => {
           const active = isNavActive(pathname, item.href);
           return (

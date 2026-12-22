@@ -121,6 +121,20 @@ export function publicUrl(path: string): string {
   return `${base.replace(/\/$/, "")}/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
 
+/** A conflicting object can be retried with the next version without overwriting it. */
+export class StorageConflictError extends Error {}
+
+function isStorageConflict(status: number, body: string): boolean {
+  if (status === 409) return true;
+  try {
+    const data = JSON.parse(body) as { message?: string; error?: string; statusCode?: string | number };
+    return String(data.statusCode) === "409" ||
+      /already exists|duplicate/i.test([data.message, data.error].filter(Boolean).join(" "));
+  } catch {
+    return /already exists|duplicate/i.test(body);
+  }
+}
+
 function describeUploadError(status: number, body: string): string {
   let message = "";
   try {
@@ -175,6 +189,8 @@ export function uploadToStorage(opts: {
       if (xhr.status >= 200 && xhr.status < 300) {
         onProgress?.(1);
         resolve();
+      } else if (isStorageConflict(xhr.status, xhr.responseText)) {
+        reject(new StorageConflictError("มีไฟล์ชื่อนี้อยู่แล้ว"));
       } else {
         reject(new Error(describeUploadError(xhr.status, xhr.responseText)));
       }

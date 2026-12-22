@@ -7,10 +7,11 @@ import Cover from "@/components/student/Cover";
 import { useI18n } from "@/lib/i18n/client";
 import { formatDuration } from "@/lib/format";
 import type { QuestSummary } from "@/lib/quest-types";
-import { useProgress } from "@/lib/use-progress";
+import { topicCategory, topicCategoryLabel, topicCategoryOrder, type TopicCategory } from "@/lib/topic-categories";
 
-function QuestCard({ q, watched }: { q: QuestSummary; watched: boolean }) {
-  const { t } = useI18n();
+
+function QuestCard({ q }: { q: QuestSummary }) {
+  const { t, lang } = useI18n();
   return (
     <li>
       <Link
@@ -21,15 +22,10 @@ function QuestCard({ q, watched }: { q: QuestSummary; watched: boolean }) {
         <div className="flex flex-1 flex-col p-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-semibold text-navy">{t.grid.level(q.episode_no)}</span>
-            {watched ? (
-              <span className="whitespace-nowrap rounded-md bg-teal/15 px-2.5 py-0.5 text-xs font-semibold text-teal-strong">
-                {t.grid.watched}
-              </span>
-            ) : null}
           </div>
           <h3 className="mt-2 text-lg group-hover:underline group-hover:underline-offset-4">{q.title}</h3>
           <p className="mt-auto pt-4 text-sm text-muted">
-            {[q.category, q.duration_sec ? t.grid.minutes(formatDuration(q.duration_sec)) : null]
+            {[topicCategoryLabel(topicCategory(q.title, q.category), lang), q.duration_sec ? t.grid.minutes(formatDuration(q.duration_sec)) : null]
               .filter(Boolean)
               .join(" · ")}
           </p>
@@ -46,15 +42,18 @@ export default function QuestGrid({
   quests: QuestSummary[];
   showFilter?: boolean;
 }) {
-  const { progress } = useProgress();
-  const { t } = useI18n();
-  const [category, setCategory] = useState<string>("");
+
+  const { t, lang } = useI18n();
+  const [category, setCategory] = useState<TopicCategory | "">("");
 
   const categories = useMemo(
-    () => [...new Set(quests.map((q) => q.category).filter(Boolean))],
+    () => {
+      const present = new Set(quests.map((q) => topicCategory(q.title, q.category)));
+      return topicCategoryOrder.filter((id) => present.has(id));
+    },
     [quests],
   );
-  const shown = category ? quests.filter((q) => q.category === category) : quests;
+  const shown = category ? quests.filter((q) => topicCategory(q.title, q.category) === category) : quests;
 
   if (quests.length === 0) {
     return (
@@ -67,8 +66,10 @@ export default function QuestGrid({
   return (
     <div>
       {showFilter && categories.length > 0 ? (
-        <div role="group" aria-label={t.grid.filter} className="mb-6 flex flex-wrap gap-2">
-          {["", ...categories].map((c) => {
+        <div className="mb-6">
+          <p className="mb-3 font-semibold text-navy">{t.grid.filter}</p>
+          <div role="group" aria-label={t.grid.filter} className="flex flex-wrap gap-2">
+          {(["", ...categories] as (TopicCategory | "")[]).map((c) => {
             const active = c === category;
             return (
               <button
@@ -80,10 +81,11 @@ export default function QuestGrid({
                   active ? "bg-brand text-white ring-navy" : "bg-surface text-navy ring-line-strong hover:bg-canvas"
                 }`}
               >
-                {c || t.grid.all}
+                {c ? topicCategoryLabel(c, lang) : t.grid.all}
               </button>
             );
           })}
+          </div>
         </div>
       ) : null}
       {shown.length === 0 ? (
@@ -91,7 +93,7 @@ export default function QuestGrid({
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((q) => (
-            <QuestCard key={q.id} q={q} watched={!!progress.watched[q.id]} />
+            <QuestCard key={q.id} q={q} />
           ))}
         </ul>
       )}

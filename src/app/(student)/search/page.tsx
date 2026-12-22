@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import StudentPageHeader from "@/components/student/PageHeader";
 import SearchPanel from "@/components/student/SearchPanel";
 import { cardClass } from "@/components/ui/styles";
+import { topicCategory, topicCategoryLabel } from "@/lib/topic-categories";
 import { getDict } from "@/lib/i18n/server";
 import { getAllContacts, getFaqs, getLiveQuests } from "@/lib/public-data";
 
@@ -16,7 +17,7 @@ export default async function SearchPage({ searchParams }: Props) {
   const sp = await searchParams;
   const initialQuery = (Array.isArray(sp.q) ? sp.q[0] : sp.q)?.slice(0, 100) ?? "";
 
-  const [quests, faqs, contacts, { t }] = await Promise.all([getLiveQuests(), getFaqs(), getAllContacts(), getDict()]);
+  const [quests, faqs, contacts, { t, lang }] = await Promise.all([getLiveQuests(), getFaqs(), getAllContacts(), getDict()]);
   const byId = new Map(quests.map((q) => [q.id, q]));
 
   return (
@@ -36,8 +37,8 @@ export default async function SearchPage({ searchParams }: Props) {
           episode_no: q.episode_no,
           title: q.title,
           description: q.description,
-          category: q.category,
-          keywords: [...q.chapters.map((c) => c.title), ...q.checklist.map((c) => c.text)],
+          category: topicCategoryLabel(topicCategory(q.title, q.category), lang),
+          keywords: [q.category, ...q.chapters.map((c) => c.title)],
         }))}
         faqs={faqs.map((f) => {
           const q = f.media_id ? byId.get(f.media_id) : undefined;

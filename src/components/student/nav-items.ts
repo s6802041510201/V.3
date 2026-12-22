@@ -3,7 +3,6 @@
 export const STUDENT_NAV = [
   { href: "/", label: "home", short: "homeShort", icon: "home" },
   { href: "/quests", label: "quests", short: "questsShort", icon: "grid" },
-  { href: "/checklist", label: "checklist", short: "checklistShort", icon: "check" },
   { href: "/search", label: "search", short: "searchShort", icon: "search" },
 ] as const;
 

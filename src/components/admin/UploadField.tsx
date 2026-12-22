@@ -7,6 +7,7 @@
 import { useRef, useState } from "react";
 import { btnSecondary, btnDangerText, hintClass } from "@/components/ui/styles";
 import { createClient } from "@/lib/supabase/client";
+import StoragePicker from "@/components/admin/StoragePicker";
 import {
   SLOTS,
   type SlotKind,
@@ -16,6 +17,7 @@ import {
   publicUrl,
   readVideoMeta,
   resolutionWarning,
+  StorageConflictError,
   uploadToStorage,
   validateFile,
 } from "@/lib/storage";
@@ -84,19 +86,29 @@ export default function UploadField({
       return;
     }
 
-    const path = buildStoragePath(kind, episodeNo, slug, file.name, value || null);
+    let path = buildStoragePath(kind, episodeNo, slug, file.name, value || null);
     const controller = new AbortController();
     abortRef.current = controller;
     setProgress(0);
     try {
-      await uploadToStorage({
-        kind,
-        path,
-        file,
-        accessToken: token,
-        onProgress: setProgress,
-        signal: controller.signal,
-      });
+      for (let attempt = 0; ; attempt++) {
+        try {
+          await uploadToStorage({
+            kind,
+            path,
+            file,
+            accessToken: token,
+            onProgress: setProgress,
+            signal: controller.signal,
+          });
+          break;
+        } catch (error) {
+          if (!(error instanceof StorageConflictError)) throw error;
+          if (attempt >= 19) throw new Error("ชื่อไฟล์ซ้ำหลายครั้ง กรุณาลองใหม่อีกครั้ง");
+          path = buildStoragePath(kind, episodeNo, slug, file.name, path);
+          setProgress(0);
+        }
+      }
       onChange(path);
       if (meta) {
         onVideoMeta?.(meta);
@@ -203,6 +215,14 @@ export default function UploadField({
           ) : null}
         </div>
       )}
+
+      {!uploading ? (
+        <StoragePicker kind={kind} value={value} disabled={disabled} onSelect={(path) => {
+          onChange(path);
+          setError(null);
+          setNotice("เลือกไฟล์จากคลังแล้ว กรุณาบันทึกข้อมูล");
+        }} />
+      ) : null}
 
       {kind === "video169" || kind === "video916" ? (
         <p className={hintClass}>MP4 ไม่เกิน 50 MB แนะนำ 720p (ไฟล์ 5 นาทีราว 41 MB)</p>

@@ -30,6 +30,7 @@ export const th = {
     search: "ค้นหา / FAQ",
     searchShort: "ค้นหา",
     login: "เข้าสู่ระบบ",
+    staffLogin: "สำหรับผู้ดูแล",
   },
   settings: {
     button: "ปรับการแสดงผล",
@@ -49,7 +50,7 @@ export const th = {
   },
   home: {
     heroWords: ["รู้เรื่อง", "เตรียมพร้อม", "ก่อนเปิดเทอม"],
-    heroDesc: "ดูวิดีโอสั้น ๆ ทีละหัวข้อ ทำเช็กลิสต์ และตอบแบบฝึก เพื่อให้พร้อมกับชีวิตในมหาวิทยาลัย",
+    heroDesc: "ค้นหาและรับชมวิดีโอแนะนำข้อมูลที่จำเป็นสำหรับนักศึกษาใหม่ได้ทุกหัวข้อ",
     factLevels: "จำนวนหัวข้อ",
     factLevelsValue: (n: number) => `${n} หัวข้อ`,
     factTime: "เวลาดูรวม",
@@ -277,6 +278,7 @@ export const en: Dict = {
     search: "Search / FAQ",
     searchShort: "Search",
     login: "Sign in",
+    staffLogin: "Staff access",
   },
   settings: {
     button: "Display settings",
@@ -297,7 +299,7 @@ export const en: Dict = {
   home: {
     heroWords: ["Pass the levels,", "learn", "before term starts"],
     heroDesc:
-      "Watch short videos level by level, tick off checklists and answer practice questions, so you are ready for university life.",
+      "Explore and watch videos about essential information for new university students.",
     factLevels: "Levels",
     factLevelsValue: (n: number) => `${n} levels`,
     factTime: "Total watch time",

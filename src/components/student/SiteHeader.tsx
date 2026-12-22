@@ -34,7 +34,7 @@ export default async function SiteHeader() {
             href="/login"
             className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md bg-brand px-3.5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover sm:px-4"
           >
-            {t.nav.login}
+            {t.nav.staffLogin}
           </Link>
         </div>
       </div>
