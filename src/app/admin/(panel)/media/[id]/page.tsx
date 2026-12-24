@@ -8,13 +8,18 @@ import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "แก้ไขสื่อ | FRESHY QUEST" };
+import { getTr } from "@/lib/i18n/server";
+export async function generateMetadata() {
+  const tr = await getTr();
+  return { title: tr("แก้ไขสื่อ | FRESHY QUEST") };
+}
 
 type Row = MediaFormInitial & { id: string; deleted_at: string | null };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function EditMediaPage({ params }: { params: Promise<{ id: string }> }) {
+  const tr = await getTr();
   const profile = await requirePermission("media.view");
   const { id } = await params;
   if (!UUID_RE.test(id)) notFound();
@@ -30,16 +35,16 @@ export default async function EditMediaPage({ params }: { params: Promise<{ id: 
   return (
     <div>
       <AdminPageHeader
-        back={{ href: "/admin/media", label: "กลับคลังสื่อ" }}
+        back={{ href: "/admin/media", label: tr("กลับคลังสื่อ") }}
         title={
           <>
-            หัวข้อ {media.episode_no}: {media.title}
+            {tr("หัวข้อ {episode_no}: {title}", { episode_no: media.episode_no, title: media.title })}
           </>
         }
         actions={
           <>
             <Link href={`/admin/media/${media.id}/preview`} className={btnSecondary}>
-              ดูตัวอย่างหน้านักศึกษา
+              {tr("ดูตัวอย่างหน้านักศึกษา")}
             </Link>
             {can(profile.role, "media.delete") ? <DeleteMediaButton id={media.id} title={media.title} /> : null}
           </>
@@ -49,8 +54,8 @@ export default async function EditMediaPage({ params }: { params: Promise<{ id: 
       {lockedForEditor || !canEdit ? (
         <p className="rounded-md border border-orange/40 bg-orange/10 px-4 py-3 text-sm text-ink">
           {lockedForEditor
-            ? "สื่อนี้ตั้งเวลาหรือเผยแพร่แล้ว บทบาท Teacher แก้ไขได้เฉพาะสื่อที่เป็นฉบับร่าง กรุณาแจ้งผู้ดูแลระบบ (Admin) หากต้องการแก้ไข"
-            : "บัญชีนี้ไม่มีสิทธิ์แก้ไขสื่อ"}
+            ? tr("สื่อนี้ตั้งเวลาหรือเผยแพร่แล้ว บทบาท Teacher แก้ไขได้เฉพาะสื่อที่เป็นฉบับร่าง กรุณาแจ้งผู้ดูแลระบบ (Admin) หากต้องการแก้ไข")
+            : tr("บัญชีนี้ไม่มีสิทธิ์แก้ไขสื่อ")}
         </p>
       ) : (
         <MediaForm mode="edit" initial={media} canPublish={can(profile.role, "media.publish")} />

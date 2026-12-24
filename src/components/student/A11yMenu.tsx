@@ -1,11 +1,10 @@
 "use client";
 
-// เมนูปรับการแสดงผล: ขนาดตัวอักษร 3 ระดับ + ธีมสี (ตามระบบ/สว่าง/มืด) + ภาษา + ความคมชัดสูง
-// ค่าทั้งหมดจำในเครื่อง (ภาษาเก็บใน cookie) ใช้กับทุกหน้า
+// เมนูปรับการแสดงผล: ขนาดตัวอักษร + ระยะห่างข้อความ + ถนอมสายตา + ลดการเคลื่อนไหว + ความคมชัดสูง
+// ค่าทั้งหมดจำในเครื่อง ใช้กับทุกหน้า (ภาษาและธีมสว่าง/มืดมีปุ่มสลับแยกบนแถบอยู่แล้ว จึงไม่ซ้ำในเมนูนี้ ปุ่ม "รีเซ็ต" คืนธีมเป็น "ตามระบบ")
 import { useEffect, useId, useRef, useState } from "react";
-import { DEFAULT_PREFS, TEXT_SIZE_PERCENT, TEXT_SIZES, THEMES } from "@/lib/display-prefs";
+import { COMFORTS, DEFAULT_PREFS, SPACINGS, TEXT_SIZE_PERCENT, TEXT_SIZES } from "@/lib/display-prefs";
 import { useI18n } from "@/lib/i18n/client";
-import { LANG_LABEL, LANGS } from "@/lib/i18n/lang";
 import { useDisplayPrefs } from "@/lib/use-display-prefs";
 
 const choice = (active: boolean) =>
@@ -14,8 +13,8 @@ const choice = (active: boolean) =>
   }`;
 
 export default function A11yMenu() {
-  const { prefs, setText, setContrast, setTheme, reset } = useDisplayPrefs();
-  const { lang, t, setLang } = useI18n();
+  const { prefs, setText, setContrast, setReduceMotion, setSpacing, setComfort, reset } = useDisplayPrefs();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -40,7 +39,13 @@ export default function A11yMenu() {
     };
   }, [open]);
 
-  const changed = prefs.text !== "md" || prefs.contrast || prefs.theme !== DEFAULT_PREFS.theme;
+  const changed =
+    prefs.text !== DEFAULT_PREFS.text ||
+    prefs.contrast !== DEFAULT_PREFS.contrast ||
+    prefs.theme !== DEFAULT_PREFS.theme ||
+    prefs.reduceMotion !== DEFAULT_PREFS.reduceMotion ||
+    prefs.spacing !== DEFAULT_PREFS.spacing ||
+    prefs.comfort !== DEFAULT_PREFS.comfort;
 
   return (
     <div ref={wrapRef} className="relative">
@@ -77,23 +82,48 @@ export default function A11yMenu() {
             ))}
           </div>
 
-          <p className="mt-5 text-sm font-semibold text-ink">{t.settings.theme}</p>
-          <div role="group" aria-label={t.settings.theme} className="mt-2 grid grid-cols-3 gap-2">
-            {THEMES.map((m) => (
-              <button key={m} type="button" aria-pressed={prefs.theme === m} onClick={() => setTheme(m)} className={choice(prefs.theme === m)}>
-                {t.settings.themes[m]}
+          <p className="mt-5 text-sm font-semibold text-ink">{t.settings.spacing}</p>
+          <div role="group" aria-label={t.settings.spacing} className="mt-2 grid grid-cols-3 gap-2">
+            {SPACINGS.map((m) => (
+              <button key={m} type="button" aria-pressed={prefs.spacing === m} onClick={() => setSpacing(m)} className={choice(prefs.spacing === m)}>
+                {t.settings.spacings[m]}
               </button>
             ))}
           </div>
 
-          <p className="mt-5 text-sm font-semibold text-ink">{t.settings.language}</p>
-          <div role="group" aria-label={t.settings.language} className="mt-2 grid grid-cols-2 gap-2">
-            {LANGS.map((l) => (
-              <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)} className={choice(lang === l)}>
-                {LANG_LABEL[l]}
+          <p className="mt-5 text-sm font-semibold text-ink">{t.settings.comfort}</p>
+          <div role="group" aria-label={t.settings.comfort} className="mt-2 grid grid-cols-3 gap-2">
+            {COMFORTS.map((m) => (
+              <button key={m} type="button" aria-pressed={prefs.comfort === m} onClick={() => setComfort(m)} className={choice(prefs.comfort === m)}>
+                {t.settings.comforts[m]}
               </button>
             ))}
           </div>
+          <p className="mt-1.5 text-sm text-muted">{t.settings.comfortHint}</p>
+
+          <div className="mt-5 flex items-center justify-between gap-3">
+            <span id={`${panelId}-motion`} className="text-sm font-semibold text-ink">
+              {t.settings.reduceMotion}
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={prefs.reduceMotion}
+              aria-labelledby={`${panelId}-motion`}
+              onClick={() => setReduceMotion(!prefs.reduceMotion)}
+              className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+                prefs.reduceMotion ? "bg-teal-deep" : "bg-input"
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform ${
+                  prefs.reduceMotion ? "translate-x-5" : ""
+                }`}
+              />
+            </button>
+          </div>
+          <p className="mt-1.5 text-sm text-muted">{t.settings.reduceMotionHint}</p>
 
           <div className="mt-5 flex items-center justify-between gap-3">
             <span id={`${panelId}-contrast`} className="text-sm font-semibold text-ink">

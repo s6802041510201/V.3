@@ -9,19 +9,25 @@ import { LIVE_STATE_CLASS, LIVE_STATE_LABEL, type LiveState } from "@/lib/format
 import { toDetail } from "@/lib/quest-types";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "ดูตัวอย่าง | FRESHY QUEST" };
+import { getTr } from "@/lib/i18n/server";
+import { tx } from "@/lib/i18n/tr";
+export async function generateMetadata() {
+  const tr = await getTr();
+  return { title: tr("ดูตัวอย่าง | FRESHY QUEST") };
+}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const STATE_NOTE: Record<LiveState, string> = {
-  draft: "นักศึกษายังมองไม่เห็นหน้านี้ (เป็นฉบับร่าง)",
-  scheduled: "นักศึกษายังมองไม่เห็นหน้านี้ จนกว่าจะถึงเวลาที่ตั้งไว้",
-  live: "นักศึกษาเห็นหน้านี้อยู่ตอนนี้",
-  expired: "นักศึกษามองไม่เห็นหน้านี้แล้ว (เลยเวลาหยุดเผยแพร่)",
-  deleted: "สื่อนี้อยู่ในถังขยะ",
+  draft: tx("นักศึกษายังมองไม่เห็นหน้านี้ (เป็นฉบับร่าง)"),
+  scheduled: tx("นักศึกษายังมองไม่เห็นหน้านี้ จนกว่าจะถึงเวลาที่ตั้งไว้"),
+  live: tx("นักศึกษาเห็นหน้านี้อยู่ตอนนี้"),
+  expired: tx("นักศึกษามองไม่เห็นหน้านี้แล้ว (เลยเวลาหยุดเผยแพร่)"),
+  deleted: tx("สื่อนี้อยู่ในถังขยะ"),
 };
 
 export default async function PreviewMediaPage({ params }: { params: Promise<{ id: string }> }) {
+  const tr = await getTr();
   await requirePermission("media.view");
   const { id } = await params;
   if (!UUID_RE.test(id)) notFound();
@@ -41,18 +47,18 @@ export default async function PreviewMediaPage({ params }: { params: Promise<{ i
     <div className="space-y-5">
       <div
         role="region"
-        aria-label="โหมดดูตัวอย่าง"
+        aria-label={tr("โหมดดูตัวอย่าง")}
         className="on-dark flex flex-wrap items-center justify-between gap-4 rounded-lg bg-band px-5 py-4 text-white"
       >
         <div className="space-y-1 text-sm">
           <p className="font-semibold text-white">
-            โหมดดูตัวอย่าง{" "}
+            {tr("โหมดดูตัวอย่าง ")}
             <span className={`${badgeClass} ml-1 ${LIVE_STATE_CLASS[state]}`}>
-              {LIVE_STATE_LABEL[state]}
+              {tr(LIVE_STATE_LABEL[state])}
             </span>
           </p>
           <p className="text-white/85">
-            {STATE_NOTE[state]} · แสดงข้อมูลที่บันทึกล่าสุด · สิ่งที่ลองกด (ดูแล้ว เช็กลิสต์ แบบฝึก) ไม่ถูกบันทึกและหายเมื่อปิดหน้านี้
+            {tr("{v1} · แสดงข้อมูลที่บันทึกล่าสุด · สิ่งที่ลองกด (ดูแล้ว เช็กลิสต์ แบบฝึก) ไม่ถูกบันทึกและหายเมื่อปิดหน้านี้", { v1: tr(STATE_NOTE[state]) })}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -60,7 +66,7 @@ export default async function PreviewMediaPage({ params }: { params: Promise<{ i
             href={`/admin/media/${id}`}
             className="inline-flex min-h-11 items-center rounded-md bg-white px-4 text-sm font-semibold text-[#1f2b5c] hover:bg-[#eef1fb]"
           >
-            ← กลับไปแก้ไข
+            {tr("← กลับไปแก้ไข")}
           </Link>
           {state === "live" ? (
             <a
@@ -69,7 +75,7 @@ export default async function PreviewMediaPage({ params }: { params: Promise<{ i
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center rounded-md border border-white/50 px-4 text-sm font-semibold text-white hover:bg-white/10"
             >
-              เปิดหน้าจริง ↗
+              {tr("เปิดหน้าจริง ↗")}
             </a>
           ) : null}
         </div>

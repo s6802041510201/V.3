@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { moveItem } from "@/lib/form-helpers";
 
+import { useI18n } from "@/lib/i18n/client";
 type Props<T> = {
   items: T[];
   getKey: (item: T) => string;
@@ -18,6 +19,7 @@ const arrowBtn =
   "flex size-9 items-center justify-center rounded-md border border-line-strong bg-surface text-xs text-navy hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40";
 
 export default function ReorderList<T>({ items, getKey, onChange, label, children }: Props<T>) {
+  const { tr } = useI18n();
   const [dragKey, setDragKey] = useState<string | null>(null);
   const [overKey, setOverKey] = useState<string | null>(null);
   const [announce, setAnnounce] = useState("");
@@ -38,7 +40,7 @@ export default function ReorderList<T>({ items, getKey, onChange, label, childre
     const next = moveItem(items, from, to);
     if (next === items) return;
     if (dir) focusRef.current = { key: getKey(items[from]), dir };
-    setAnnounce(`ย้าย${label(from)}ไปเป็นลำดับที่ ${to + 1} จาก ${items.length}`);
+    setAnnounce(tr("ย้าย{v1}ไปเป็นลำดับที่ {v2} จาก {length}", { v1: label(from), v2: to + 1, length: items.length }));
     onChange(next);
   }
 
@@ -85,7 +87,7 @@ export default function ReorderList<T>({ items, getKey, onChange, label, childre
                   <span
                     draggable
                     aria-hidden="true"
-                    title="ลากเพื่อจัดลำดับ"
+                    title={tr("ลากเพื่อจัดลำดับ")}
                     onDragStart={(e) => {
                       e.dataTransfer.effectAllowed = "move";
                       e.dataTransfer.setData("text/plain", key);
@@ -106,7 +108,7 @@ export default function ReorderList<T>({ items, getKey, onChange, label, childre
                     type="button"
                     data-move="up"
                     disabled={i === 0}
-                    aria-label={`เลื่อน${label(i)}ขึ้น`}
+                    aria-label={tr("เลื่อน{v1}ขึ้น", { v1: label(i) })}
                     onClick={() => moveTo(i, i - 1, "up")}
                     className={arrowBtn}
                   >
@@ -116,7 +118,7 @@ export default function ReorderList<T>({ items, getKey, onChange, label, childre
                     type="button"
                     data-move="down"
                     disabled={i === items.length - 1}
-                    aria-label={`เลื่อน${label(i)}ลง`}
+                    aria-label={tr("เลื่อน{v1}ลง", { v1: label(i) })}
                     onClick={() => moveTo(i, i + 1, "down")}
                     className={arrowBtn}
                   >

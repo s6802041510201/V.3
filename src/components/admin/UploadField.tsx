@@ -22,6 +22,7 @@ import {
   validateFile,
 } from "@/lib/storage";
 
+import { useI18n } from "@/lib/i18n/client";
 export default function UploadField({
   kind,
   value,
@@ -42,6 +43,7 @@ export default function UploadField({
   onVideoMeta?: (meta: VideoMeta) => void;
   disabled?: boolean;
 }) {
+  const { tr } = useI18n();
   const slot = SLOTS[kind];
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -56,7 +58,7 @@ export default function UploadField({
     setNotice(null);
 
     if (!episodeNo || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
-      setError("กรุณากรอก “หมายเลขหัวข้อ” และ “Slug” ในส่วนข้อมูลหลักก่อน ระบบใช้ตั้งชื่อไฟล์");
+      setError(tr("กรุณากรอก “หมายเลขหัวข้อ” และ “Slug” ในส่วนข้อมูลหลักก่อน ระบบใช้ตั้งชื่อไฟล์"));
       return;
     }
     const invalid = validateFile(kind, file);
@@ -82,7 +84,7 @@ export default function UploadField({
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
     if (!token) {
-      setError("เซสชันหมดอายุ กรุณาออกจากระบบแล้วเข้าสู่ระบบใหม่");
+      setError(tr("เซสชันหมดอายุ กรุณาออกจากระบบแล้วเข้าสู่ระบบใหม่"));
       return;
     }
 
@@ -104,7 +106,7 @@ export default function UploadField({
           break;
         } catch (error) {
           if (!(error instanceof StorageConflictError)) throw error;
-          if (attempt >= 19) throw new Error("ชื่อไฟล์ซ้ำหลายครั้ง กรุณาลองใหม่อีกครั้ง");
+          if (attempt >= 19) throw new Error(tr("ชื่อไฟล์ซ้ำหลายครั้ง กรุณาลองใหม่อีกครั้ง"));
           path = buildStoragePath(kind, episodeNo, slug, file.name, path);
           setProgress(0);
         }
@@ -114,17 +116,17 @@ export default function UploadField({
         onVideoMeta?.(meta);
         const warn = resolutionWarning(meta);
         setNotice(
-          warn ? `อัปโหลดแล้ว แต่${warn}` : "อัปโหลดแล้ว อย่าลืมกด “บันทึก” ด้านล่างเพื่อเก็บลงสื่อนี้",
+          warn ? tr("อัปโหลดแล้ว แต่{warn}", { warn }) : tr("อัปโหลดแล้ว อย่าลืมกด “บันทึก” ด้านล่างเพื่อเก็บลงสื่อนี้"),
         );
       } else {
         setNotice(
           slot.isVideo
-            ? "อัปโหลดแล้ว (เบราว์เซอร์อ่านความยาวไฟล์นี้ไม่ได้ กรุณากรอกความยาวเอง) อย่าลืมกด “บันทึก”"
-            : "อัปโหลดแล้ว อย่าลืมกด “บันทึก” ด้านล่างเพื่อเก็บลงสื่อนี้",
+            ? tr("อัปโหลดแล้ว (เบราว์เซอร์อ่านความยาวไฟล์นี้ไม่ได้ กรุณากรอกความยาวเอง) อย่าลืมกด “บันทึก”")
+            : tr("อัปโหลดแล้ว อย่าลืมกด “บันทึก” ด้านล่างเพื่อเก็บลงสื่อนี้"),
         );
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "อัปโหลดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+      setError(e instanceof Error ? e.message : tr("อัปโหลดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"));
     } finally {
       abortRef.current = null;
       setProgress(null);
@@ -137,7 +139,7 @@ export default function UploadField({
 
   return (
     <div className="rounded-lg border border-line bg-canvas p-5">
-      <p className="text-sm font-semibold text-ink">{slot.label}</p>
+      <p className="text-sm font-semibold text-ink">{tr(slot.label)}</p>
 
       {value ? (
         <div className="mt-2 space-y-2">
@@ -145,7 +147,7 @@ export default function UploadField({
             // eslint-disable-next-line @next/next/no-img-element -- ภาพจาก Storage ภายนอก ไม่ต้องผ่าน next/image
             <img
               src={url}
-              alt="ตัวอย่างภาพปก"
+              alt={tr("ตัวอย่างภาพปก")}
               className="aspect-video w-full max-w-xs rounded-lg object-cover ring-1 ring-line"
             />
           ) : null}
@@ -156,20 +158,20 @@ export default function UploadField({
               preload="metadata"
               className={`rounded-lg bg-black ring-1 ring-line ${kind === "video916" ? "max-h-64" : "w-full max-w-xs"}`}
             >
-              เบราว์เซอร์นี้เล่นวิดีโอไม่ได้
+              {tr("เบราว์เซอร์นี้เล่นวิดีโอไม่ได้")}
             </video>
           ) : null}
           <p className="break-all text-xs text-muted">{value}</p>
         </div>
       ) : (
-        <p className="mt-2 text-sm text-muted">ยังไม่มีไฟล์</p>
+        <p className="mt-2 text-sm text-muted">{tr("ยังไม่มีไฟล์")}</p>
       )}
 
       {uploading ? (
         <div className="mt-3" aria-live="polite">
           <div
             role="progressbar"
-            aria-label={`กำลังอัปโหลด${slot.label}`}
+            aria-label={tr("กำลังอัปโหลด{label}", { label: tr(slot.label) })}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
@@ -178,13 +180,13 @@ export default function UploadField({
             <div className="h-full bg-teal transition-[width]" style={{ width: `${percent}%` }} />
           </div>
           <div className="mt-1 flex items-center justify-between text-xs text-muted">
-            <span>กำลังอัปโหลด {percent}% อย่าปิดหน้านี้</span>
+            <span>{tr("กำลังอัปโหลด {percent}% อย่าปิดหน้านี้", { percent })}</span>
             <button
               type="button"
               onClick={() => abortRef.current?.abort()}
               className="font-medium text-red-strong underline"
             >
-              ยกเลิก
+              {tr("ยกเลิก")}
             </button>
           </div>
         </div>
@@ -206,11 +208,11 @@ export default function UploadField({
             htmlFor={inputId}
             className={`${btnSecondary} cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-peri-strong ${disabled ? "pointer-events-none opacity-60" : ""}`}
           >
-            {value ? "เปลี่ยนไฟล์" : "เลือกไฟล์"}
+            {value ? tr("เปลี่ยนไฟล์") : tr("เลือกไฟล์")}
           </label>
           {value ? (
             <button type="button" className={btnDangerText} onClick={() => onChange("")}>
-              เอาออก
+              {tr("เอาออก")}
             </button>
           ) : null}
         </div>
@@ -220,16 +222,16 @@ export default function UploadField({
         <StoragePicker kind={kind} value={value} disabled={disabled} onSelect={(path) => {
           onChange(path);
           setError(null);
-          setNotice("เลือกไฟล์จากคลังแล้ว กรุณาบันทึกข้อมูล");
+          setNotice(tr("เลือกไฟล์จากคลังแล้ว กรุณาบันทึกข้อมูล"));
         }} />
       ) : null}
 
       {kind === "video169" || kind === "video916" ? (
-        <p className={hintClass}>MP4 ไม่เกิน 50 MB แนะนำ 720p (ไฟล์ 5 นาทีราว 41 MB)</p>
+        <p className={hintClass}>{tr("MP4 ไม่เกิน 50 MB แนะนำ 720p (ไฟล์ 5 นาทีราว 41 MB)")}</p>
       ) : kind === "subtitle" ? (
-        <p className={hintClass}>ไฟล์ .vtt ไม่เกิน 50 MB</p>
+        <p className={hintClass}>{tr("ไฟล์ .vtt ไม่เกิน 50 MB")}</p>
       ) : (
-        <p className={hintClass}>JPG, PNG หรือ WebP ไม่เกิน 50 MB</p>
+        <p className={hintClass}>{tr("JPG, PNG หรือ WebP ไม่เกิน 50 MB")}</p>
       )}
 
       {error ? (

@@ -5,7 +5,7 @@
 // มือถือ: แถบ Navy บาง ๆ ด้านบน แล้วตามด้วยฟอร์ม
 import { btnPrimary, inputClass as input } from "@/components/ui/styles";
 import { DotField } from "@/components/ui/Decor";
-import { LangQuickToggle, ThemeQuickToggle } from "@/components/student/QuickToggles";
+import DisplayControls from "@/components/ui/DisplayControls";
 import { useI18n } from "@/lib/i18n/client";
 import { SITE_NAME } from "@/lib/site";
 
@@ -49,9 +49,8 @@ export function AuthCard({
       </aside>
 
       <main id="main" className="relative flex flex-1 items-center justify-center bg-canvas px-4 py-10 sm:px-8 md:py-14">
-        <div className="absolute top-3 right-3 flex gap-2 sm:top-4 sm:right-4">
-          <LangQuickToggle />
-          <ThemeQuickToggle />
+        <div className="absolute top-3 right-3 sm:top-4 sm:right-4">
+          <DisplayControls />
         </div>
         <div className="w-full max-w-md">
           <h1 className="text-3xl">{title}</h1>

@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { LiveState } from "@/lib/format";
 import { type ListParams, pageRange, queryTerms, summarize } from "@/lib/media-list";
 
+import { tx } from "@/lib/i18n/tr";
 export type MediaListRow = {
   id: string;
   slug: string;
@@ -51,9 +52,9 @@ export async function fetchMediaList(
         supabase.from("media_with_state").select("id", { count: "exact", head: true }),
         p,
       );
-      return { rows: [], total: head.count ?? 0, error: head.error ? "โหลดรายการไม่สำเร็จ" : null };
+      return { rows: [], total: head.count ?? 0, error: head.error ? tx("โหลดรายการไม่สำเร็จ") : null };
     }
-    return { rows: [], total: 0, error: "โหลดรายการไม่สำเร็จ" };
+    return { rows: [], total: 0, error: tx("โหลดรายการไม่สำเร็จ") };
   }
   return { rows: (data ?? []) as MediaListRow[], total: count ?? 0, error: null };
 }
@@ -66,5 +67,5 @@ export async function fetchMediaSummary(supabase: SupabaseClient) {
     .is("deleted_at", null)
     .range(0, 999);
   const rows = (data ?? []) as { live_state: string; category: string }[];
-  return { ...summarize(rows), error: error ? "โหลดสรุปไม่สำเร็จ" : null };
+  return { ...summarize(rows), error: error ? tx("โหลดสรุปไม่สำเร็จ") : null };
 }

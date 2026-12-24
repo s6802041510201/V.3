@@ -5,13 +5,16 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
-const Body = z.object({ email: z.string().trim().email("รูปแบบอีเมลไม่ถูกต้อง") });
+import { getTr } from "@/lib/i18n/server";
+import { tx, trMsg } from "@/lib/i18n/tr";
+const Body = z.object({ email: z.string().trim().email(tx("รูปแบบอีเมลไม่ถูกต้อง")) });
 
 export async function POST(request: Request) {
+  const tr = await getTr();
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง" },
+      { error: trMsg(tr, parsed.error.issues[0]?.message ?? tx("ข้อมูลไม่ถูกต้อง")) },
       { status: 400 },
     );
   }
@@ -27,6 +30,6 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     ok: true,
-    message: "ถ้าอีเมลนี้มีในระบบ เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ให้แล้ว กรุณาตรวจกล่องจดหมาย (รวมถึงจดหมายขยะ)",
+    message: tr("ถ้าอีเมลนี้มีในระบบ เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ให้แล้ว กรุณาตรวจกล่องจดหมาย (รวมถึงจดหมายขยะ)"),
   });
 }

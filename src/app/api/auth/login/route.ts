@@ -6,19 +6,22 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
 
+import { getTr } from "@/lib/i18n/server";
+import { tx, trMsg } from "@/lib/i18n/tr";
 const Body = z.object({
-  email: z.string().trim().email("รูปแบบอีเมลไม่ถูกต้อง"),
-  password: z.string().min(1, "กรุณากรอกรหัสผ่าน"),
-  as: z.enum(["admin", "teacher"], { message: "กรุณาเลือกบทบาทก่อนเข้าสู่ระบบ" }),
+  email: z.string().trim().email(tx("รูปแบบอีเมลไม่ถูกต้อง")),
+  password: z.string().min(1, tx("กรุณากรอกรหัสผ่าน")),
+  as: z.enum(["admin", "teacher"], { message: tx("กรุณาเลือกบทบาทก่อนเข้าสู่ระบบ") }),
 });
 
 const ROLE_OF: Record<"admin" | "teacher", "admin" | "editor"> = { admin: "admin", teacher: "editor" };
 
 export async function POST(request: Request) {
+  const tr = await getTr();
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง" },
+      { error: trMsg(tr, parsed.error.issues[0]?.message ?? tx("ข้อมูลไม่ถูกต้อง")) },
       { status: 400 },
     );
   }
@@ -29,7 +32,7 @@ export async function POST(request: Request) {
   if (error) {
     // ข้อความเดียวกันไม่ว่าจะผิดที่อีเมลหรือรหัสผ่าน (กันคนเดาว่ามีอีเมลนี้ในระบบ)
     return NextResponse.json(
-      { error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" },
+      { error: tr("อีเมลหรือรหัสผ่านไม่ถูกต้อง") },
       { status: 401 },
     );
   }
@@ -41,7 +44,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "บัญชีนี้ยังไม่มีสิทธิ์เข้าหลังบ้านหรือถูกระงับ กรุณาติดต่อผู้ดูแลระบบ",
+          tr("บัญชีนี้ยังไม่มีสิทธิ์เข้าหลังบ้านหรือถูกระงับ กรุณาติดต่อผู้ดูแลระบบ"),
       },
       { status: 403 },
     );
@@ -53,7 +56,7 @@ export async function POST(request: Request) {
     const actual = profile.role === "admin" ? "admin" : "teacher";
     return NextResponse.json(
       {
-        error: `บัญชีนี้เป็นบัญชี ${actual === "admin" ? "Admin" : "Teacher"} กรุณาเข้าสู่ระบบจากหน้า ${actual === "admin" ? "Admin" : "Teacher"}`,
+        error: tr("บัญชีนี้เป็นบัญชี {v1} กรุณาเข้าสู่ระบบจากหน้า {v2}", { v1: actual === "admin" ? "Admin" : "Teacher", v2: actual === "admin" ? "Admin" : "Teacher" }),
         code: "wrong_role",
         actual,
       },

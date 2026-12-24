@@ -1,4 +1,4 @@
-// หัวหน้าของทุกหน้าในหลังบ้าน: ลิงก์ย้อนกลับ (ถ้ามี) · หัวข้อ · คำอธิบาย · ปุ่มการกระทำด้านขวา คั่นด้วยเส้นบาง ๆ
+// หัวหน้าของทุกหน้าในหลังบ้าน: ลิงก์ย้อนกลับ (ถ้ามี) · หัวข้อ · คำอธิบาย · ปุ่มการกระทำด้านขวา อยู่บนแถบสีฟ้าอ่อน
 import Link from "next/link";
 
 export default function AdminPageHeader({
@@ -13,7 +13,7 @@ export default function AdminPageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
+    <div className="page-head mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-6 py-5">
       <div className="min-w-0">
         {back ? (
           <Link

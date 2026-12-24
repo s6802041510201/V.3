@@ -8,6 +8,7 @@ import { mapDbError } from "@/lib/media-server";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
+import { getTr } from "@/lib/i18n/server";
 type Ctx = { params: Promise<{ id: string }> };
 
 const BodySchema = z.object({ action: z.enum(["publish_now", "unpublish"]) });
@@ -22,16 +23,17 @@ type Existing = {
 };
 
 export async function POST(request: Request, { params }: Ctx) {
+  const tr = await getTr();
   const profile = await getCurrentProfile();
-  if (!profile) return NextResponse.json({ error: "กรุณาเข้าสู่ระบบ" }, { status: 401 });
+  if (!profile) return NextResponse.json({ error: tr("กรุณาเข้าสู่ระบบ") }, { status: 401 });
   if (!can(profile.role, "media.publish"))
-    return NextResponse.json({ error: "เฉพาะผู้ดูแลระบบที่เผยแพร่หรือยกเลิกเผยแพร่ได้" }, { status: 403 });
+    return NextResponse.json({ error: tr("เฉพาะผู้ดูแลระบบที่เผยแพร่หรือยกเลิกเผยแพร่ได้") }, { status: 403 });
 
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success)
-    return NextResponse.json({ error: "รหัสสื่อไม่ถูกต้อง" }, { status: 400 });
+    return NextResponse.json({ error: tr("รหัสสื่อไม่ถูกต้อง") }, { status: 400 });
   const body = BodySchema.safeParse(await request.json().catch(() => null));
-  if (!body.success) return NextResponse.json({ error: "คำสั่งไม่ถูกต้อง" }, { status: 400 });
+  if (!body.success) return NextResponse.json({ error: tr("คำสั่งไม่ถูกต้อง") }, { status: 400 });
 
   const supabase = await createClient();
   const { data: existing } = await supabase
@@ -40,17 +42,17 @@ export async function POST(request: Request, { params }: Ctx) {
     .eq("id", id)
     .maybeSingle<Existing>();
   if (!existing || existing.deleted_at)
-    return NextResponse.json({ error: "ไม่พบสื่อนี้ (อาจถูกลบไปแล้ว)" }, { status: 404 });
+    return NextResponse.json({ error: tr("ไม่พบสื่อนี้ (อาจถูกลบไปแล้ว)") }, { status: 404 });
 
   let patch: Record<string, unknown>;
   if (body.data.action === "unpublish") {
     if (existing.status === "draft")
-      return NextResponse.json({ error: "สื่อนี้เป็นฉบับร่างอยู่แล้ว" }, { status: 409 });
+      return NextResponse.json({ error: tr("สื่อนี้เป็นฉบับร่างอยู่แล้ว") }, { status: 409 });
     patch = { status: "draft" };
   } else {
     if (!existing.video_169_path && !existing.video_916_path)
       return NextResponse.json(
-        { error: "ต้องอัปโหลดไฟล์วิดีโออย่างน้อย 1 ไฟล์ก่อนเผยแพร่ (เข้าไปที่หน้าแก้ไข)" },
+        { error: tr("ต้องอัปโหลดไฟล์วิดีโออย่างน้อย 1 ไฟล์ก่อนเผยแพร่ (เข้าไปที่หน้าแก้ไข)") },
         { status: 400 },
       );
     const now = new Date();
@@ -71,10 +73,10 @@ export async function POST(request: Request, { params }: Ctx) {
     .select("id");
   if (error) {
     const m = mapDbError(error);
-    return NextResponse.json({ error: m.message }, { status: m.status });
+    return NextResponse.json({ error: tr(m.message) }, { status: m.status });
   }
   if (!data || data.length === 0)
-    return NextResponse.json({ error: "บัญชีนี้ไม่มีสิทธิ์แก้ไขสื่อนี้" }, { status: 403 });
+    return NextResponse.json({ error: tr("บัญชีนี้ไม่มีสิทธิ์แก้ไขสื่อนี้") }, { status: 403 });
 
   return NextResponse.json({ ok: true });
 }

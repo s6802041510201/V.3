@@ -36,6 +36,8 @@ import {
 } from "@/lib/media-form";
 import { mediaInputSchema } from "@/lib/validators";
 
+import { useI18n } from "@/lib/i18n/client";
+import { trMsg, tx } from "@/lib/i18n/tr";
 export { EMPTY_MEDIA } from "@/lib/media-form";
 export type { MediaFormInitial } from "@/lib/media-form";
 
@@ -44,14 +46,14 @@ const dangerBtn = btnDangerText;
 
 // ลำดับส่วนของฟอร์ม (ใช้ทำเลขกำกับและสารบัญด้านข้าง) ต้องตรงกับ id ของ <Section> ด้านล่าง
 const FORM_SECTIONS = [
-  { id: "sec-main", title: "ข้อมูลหลัก" },
-  { id: "sec-files", title: "ไฟล์" },
-  { id: "sec-chapters", title: "บท (Chapters)" },
-  { id: "sec-checklist", title: "เช็กลิสต์ของหัวข้อ" },
-  { id: "sec-quiz", title: "แบบฝึก" },
-  { id: "sec-sources", title: "แหล่งข้อมูลทางการ" },
-  { id: "sec-contacts", title: "ช่องทางติดต่อ" },
-  { id: "sec-publish", title: "การเผยแพร่" },
+  { id: "sec-main", title: tx("ข้อมูลหลัก") },
+  { id: "sec-files", title: tx("ไฟล์") },
+  { id: "sec-chapters", title: tx("บท (Chapters)") },
+  { id: "sec-checklist", title: tx("เช็กลิสต์ของหัวข้อ") },
+  { id: "sec-quiz", title: tx("แบบฝึก") },
+  { id: "sec-sources", title: tx("แหล่งข้อมูลทางการ") },
+  { id: "sec-contacts", title: tx("ช่องทางติดต่อ") },
+  { id: "sec-publish", title: tx("การเผยแพร่") },
 ] as const;
 
 function Section({
@@ -68,7 +70,7 @@ function Section({
   const no = FORM_SECTIONS.findIndex((x) => x.id === id) + 1;
   return (
     <section className={`${cardClass} p-6 md:p-7`} aria-labelledby={`${id}-title`}>
-      <div className="flex items-start gap-4 border-b border-line pb-4">
+      <div className="card-head -mx-6 -mt-6 flex items-start gap-4 px-6 py-4 md:-mx-7 md:-mt-7 md:px-7">
         <span
           aria-hidden="true"
           className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-brand text-sm font-semibold text-white"
@@ -128,6 +130,7 @@ export default function MediaForm({
   initial: MediaFormInitial;
   canPublish: boolean; // true = Admin
 }) {
+  const { tr } = useI18n();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -306,7 +309,7 @@ export default function MediaForm({
     const parsed = mediaInputSchema.safeParse(payload);
     const zodIssues: FormIssue[] = parsed.success
       ? []
-      : parsed.error.issues.map((i) => ({ key: issueKey(i.path, rk), message: i.message }));
+      : parsed.error.issues.map((i) => ({ key: issueKey(i.path, rk), message: trMsg(tr, i.message) }));
     const all = dedupeIssues([...clientIssues, ...zodIssues]);
     if (all.length > 0) {
       showIssues(all);
@@ -323,17 +326,17 @@ export default function MediaForm({
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string; field?: string };
       if (!res.ok) {
-        const message = data.error ?? "บันทึกไม่สำเร็จ กรุณาลองใหม่";
+        const message = data.error ?? tr("บันทึกไม่สำเร็จ กรุณาลองใหม่");
         showIssues([{ key: data.field ?? "form", message }]);
         toast(message, "error");
         return;
       }
       allowLeaveRef.current = true; // บันทึกแล้ว ไม่ต้องเตือนตอนพากลับรายการ
-      toast(mode === "create" ? "เพิ่มสื่อแล้ว" : "บันทึกการแก้ไขแล้ว");
+      toast(mode === "create" ? tr("เพิ่มสื่อแล้ว") : tr("บันทึกการแก้ไขแล้ว"));
       router.push("/admin/media");
       router.refresh();
     } catch {
-      const message = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่";
+      const message = tr("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่");
       showIssues([{ key: "form", message }]);
       toast(message, "error");
     } finally {
@@ -350,8 +353,8 @@ export default function MediaForm({
       className="grid gap-8 lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start"
       noValidate
     >
-      <nav aria-label="ส่วนของฟอร์ม" className="hidden lg:sticky lg:top-6 lg:block">
-        <p className="mb-2 text-xs font-semibold tracking-wide text-muted">ส่วนของฟอร์ม</p>
+      <nav aria-label={tr("ส่วนของฟอร์ม")} className="hidden lg:sticky lg:top-6 lg:block">
+        <p className="mb-2 text-xs font-semibold tracking-wide text-muted">{tr("ส่วนของฟอร์ม")}</p>
         <ol className="space-y-0.5 border-l border-line">
           {FORM_SECTIONS.map((x, i) => (
             <li key={x.id}>
@@ -360,7 +363,7 @@ export default function MediaForm({
                 className="-ml-px flex min-h-10 items-center gap-2 border-l-2 border-transparent py-1 pl-3 text-sm text-muted transition-colors hover:border-navy hover:text-navy"
               >
                 <span className="tabular w-4 text-xs">{i + 1}</span>
-                {x.title}
+                {tr(x.title)}
               </a>
             </li>
           ))}
@@ -375,7 +378,7 @@ export default function MediaForm({
           className="rounded-lg border border-red-strong/40 bg-red/10 p-5 outline-none"
         >
           <p className="font-semibold text-red-strong">
-            {issues.length === 1 ? "มี 1 จุดที่ต้องแก้" : `มี ${issues.length} จุดที่ต้องแก้ก่อนบันทึก`}
+            {issues.length === 1 ? tr("มี 1 จุดที่ต้องแก้") : tr("มี {length} จุดที่ต้องแก้ก่อนบันทึก", { length: issues.length })}
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink">
             {issues.slice(0, 8).map((i) => (
@@ -397,16 +400,16 @@ export default function MediaForm({
               </li>
             ))}
           </ul>
-          {issues.length > 8 ? <p className="mt-2 text-sm text-ink">และอีก {issues.length - 8} จุด</p> : null}
+          {issues.length > 8 ? <p className="mt-2 text-sm text-ink">{tr("และอีก {v1} จุด", { v1: issues.length - 8 })}</p> : null}
         </div>
       ) : null}
 
       {/* ข้อมูลหลัก */}
-      <Section id="sec-main" title="ข้อมูลหลัก">
+      <Section id="sec-main" title={tr("ข้อมูลหลัก")}>
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
             <label htmlFor="f-episode_no" className={labelClass}>
-              หมายเลขหัวข้อ
+              {tr("หมายเลขหัวข้อ")}
             </label>
             <input
               {...fp("episode_no")}
@@ -418,26 +421,26 @@ export default function MediaForm({
               className={ic("episode_no")}
             />
             {err("episode_no")}
-            <p className={hintClass}>แสดงเป็น &ldquo;หัวข้อ N&rdquo; และห้ามซ้ำกับหัวข้ออื่น</p>
+            <p className={hintClass}>{tr("แสดงเป็น “หัวข้อ N” และห้ามซ้ำกับหัวข้ออื่น")}</p>
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="f-slug" className={labelClass}>
-              Slug (ใช้ในลิงก์)
+              {tr("Slug (ใช้ในลิงก์)")}
             </label>
             <input
               {...fp("slug")}
               value={f.slug}
               onChange={(e) => set({ slug: e.target.value.toLowerCase() }, "slug")}
-              placeholder="เช่น icit"
+              placeholder={tr("เช่น icit")}
               className={ic("slug")}
             />
             {err("slug")}
-            <p className={hintClass}>ภาษาอังกฤษพิมพ์เล็ก ตัวเลข และขีดกลาง ลิงก์จะเป็น /quest/ชื่อนี้</p>
+            <p className={hintClass}>{tr("ภาษาอังกฤษพิมพ์เล็ก ตัวเลข และขีดกลาง ลิงก์จะเป็น /quest/ชื่อนี้")}</p>
           </div>
         </div>
         <div>
           <label htmlFor="f-title" className={labelClass}>
-            ชื่อเรื่อง
+            {tr("ชื่อเรื่อง")}
           </label>
           <input
             {...fp("title")}
@@ -449,20 +452,20 @@ export default function MediaForm({
         </div>
         <div>
           <label htmlFor="f-category" className={labelClass}>
-            หมวดหมู่
+            {tr("หมวดหมู่")}
           </label>
           <input
             {...fp("category")}
             value={f.category}
             onChange={(e) => set({ category: e.target.value }, "category")}
-            placeholder="เช่น ระบบและบัญชี"
+            placeholder={tr("เช่น ระบบและบัญชี")}
             className={ic("category")}
           />
           {err("category")}
         </div>
         <div>
           <label htmlFor="f-description" className={labelClass}>
-            คำอธิบาย
+            {tr("คำอธิบาย")}
           </label>
           <textarea
             {...fp("description")}
@@ -478,8 +481,8 @@ export default function MediaForm({
       {/* ไฟล์ */}
       <Section
         id="sec-files"
-        title="ไฟล์"
-        hint="อัปโหลดตรงจากหน้านี้ ต้องกรอกหมายเลขหัวข้อและ Slug ก่อน ระบบใช้ตั้งชื่อไฟล์ให้อัตโนมัติ (เช่น videos/EP01_icit_169_v1.mp4) ไฟล์ใหม่จะได้เลขเวอร์ชันเพิ่มขึ้นเสมอ ไม่เขียนทับไฟล์เดิม"
+        title={tr("ไฟล์")}
+        hint={tr("อัปโหลดตรงจากหน้านี้ ต้องกรอกหมายเลขหัวข้อและ Slug ก่อน ระบบใช้ตั้งชื่อไฟล์ให้อัตโนมัติ (เช่น videos/EP01_icit_169_v1.mp4) ไฟล์ใหม่จะได้เลขเวอร์ชันเพิ่มขึ้นเสมอ ไม่เขียนทับไฟล์เดิม")}
       >
         {err("video") ? (
           <p id="f-video-err" className="rounded-lg bg-red/10 px-3 py-2 text-sm text-red-strong">
@@ -520,25 +523,25 @@ export default function MediaForm({
         </div>
         <div className="max-w-xs">
           <label htmlFor="f-duration" className={labelClass}>
-            ความยาววิดีโอ
+            {tr("ความยาววิดีโอ")}
           </label>
           <input
             {...fp("duration")}
             value={f.duration}
             onChange={(e) => set({ duration: e.target.value }, "duration")}
-            placeholder="นาที:วินาที เช่น 5:00"
+            placeholder={tr("นาที:วินาที เช่น 5:00")}
             className={ic("duration")}
           />
           {err("duration")}
-          <p className={hintClass}>เติมให้อัตโนมัติเมื่ออัปโหลดวิดีโอ แก้เองได้</p>
+          <p className={hintClass}>{tr("เติมให้อัตโนมัติเมื่ออัปโหลดวิดีโอ แก้เองได้")}</p>
         </div>
       </Section>
 
       {/* บท */}
       <Section
         id="sec-chapters"
-        title="บท (Chapters)"
-        hint="จุดกระโดดในวิดีโอ ระบบเรียงตามเวลาให้ตอนบันทึก (ไม่ต้องลากจัดลำดับ) หรือกด “เรียงตามเวลา” เพื่อดูผลก่อน"
+        title={tr("บท (Chapters)")}
+        hint={tr("จุดกระโดดในวิดีโอ ระบบเรียงตามเวลาให้ตอนบันทึก (ไม่ต้องลากจัดลำดับ) หรือกด “เรียงตามเวลา” เพื่อดูผลก่อน")}
       >
         {err("chapters")}
         {f.chapters.map((c, i) => (
@@ -547,7 +550,7 @@ export default function MediaForm({
               <div className="w-28 shrink-0">
                 <input
                   {...fp(`chapters.${c.key}.time`)}
-                  aria-label={`บทที่ ${i + 1} เวลา`}
+                  aria-label={tr("บทที่ {v1} เวลา", { v1: i + 1 })}
                   value={c.time}
                   onChange={(e) =>
                     set(
@@ -562,7 +565,7 @@ export default function MediaForm({
               <div className="min-w-0 flex-1">
                 <input
                   {...fp(`chapters.${c.key}.title`)}
-                  aria-label={`บทที่ ${i + 1} ชื่อบท`}
+                  aria-label={tr("บทที่ {v1} ชื่อบท", { v1: i + 1 })}
                   value={c.title}
                   onChange={(e) =>
                     set(
@@ -570,7 +573,7 @@ export default function MediaForm({
                       `chapters.${c.key}.title`,
                     )
                   }
-                  placeholder="ชื่อบท เช่น 3 บัญชีที่ต้องรู้"
+                  placeholder={tr("ชื่อบท เช่น 3 บัญชีที่ต้องรู้")}
                   className={ic(`chapters.${c.key}.title`)}
                 />
               </div>
@@ -580,10 +583,10 @@ export default function MediaForm({
                   clearKeys(`chapters.${c.key}.time`, `chapters.${c.key}.title`);
                   set({ chapters: f.chapters.filter((r) => r.key !== c.key) });
                 }}
-                aria-label={`ลบบทที่ ${i + 1}`}
+                aria-label={tr("ลบบทที่ {v1}", { v1: i + 1 })}
                 className={dangerBtn}
               >
-                ลบ
+                {tr("ลบ")}
               </button>
             </div>
             <div className="flex gap-2">
@@ -594,7 +597,7 @@ export default function MediaForm({
         ))}
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={addChapter} className={smallBtn}>
-            + เพิ่มบท
+            {tr("+ เพิ่มบท")}
           </button>
           {f.chapters.length >= 2 ? (
             <button
@@ -602,11 +605,11 @@ export default function MediaForm({
               disabled={chaptersSorted}
               onClick={() => {
                 set({ chapters: sortChaptersByTime(f.chapters, parseDuration) });
-                toast("เรียงบทตามเวลาแล้ว", "info");
+                toast(tr("เรียงบทตามเวลาแล้ว"), "info");
               }}
               className={smallBtn}
             >
-              {chaptersSorted ? "เรียงตามเวลาแล้ว" : "เรียงตามเวลา"}
+              {chaptersSorted ? tr("เรียงตามเวลาแล้ว") : tr("เรียงตามเวลา")}
             </button>
           ) : null}
         </div>
@@ -615,22 +618,22 @@ export default function MediaForm({
       {/* เช็กลิสต์ */}
       <Section
         id="sec-checklist"
-        title="เช็กลิสต์ของหัวข้อ"
-        hint="รายการที่นักศึกษาติ๊กเมื่อทำเสร็จ ลากหรือกดลูกศรเพื่อสลับลำดับได้ (ความคืบหน้าของนักศึกษาจำจากรหัสของแต่ละข้อ ไม่ใช่ลำดับ) แต่หลังเผยแพร่แล้วไม่ควรลบข้อเดิมทิ้ง"
+        title={tr("เช็กลิสต์ของหัวข้อ")}
+        hint={tr("รายการที่นักศึกษาติ๊กเมื่อทำเสร็จ ลากหรือกดลูกศรเพื่อสลับลำดับได้ (ความคืบหน้าของนักศึกษาจำจากรหัสของแต่ละข้อ ไม่ใช่ลำดับ) แต่หลังเผยแพร่แล้วไม่ควรลบข้อเดิมทิ้ง")}
       >
         {err("checklist")}
         <ReorderList
           items={f.checklist}
           getKey={(c) => c.id}
           onChange={(next) => set({ checklist: next })}
-          label={(i) => `เช็กลิสต์ข้อ ${i + 1}`}
+          label={(i) => tr("เช็กลิสต์ข้อ {v1}", { v1: i + 1 })}
         >
           {(c, i) => (
             <div>
               <div className="flex gap-2">
                 <input
                   {...fp(`checklist.${c.id}.text`)}
-                  aria-label={`เช็กลิสต์ข้อ ${i + 1}`}
+                  aria-label={tr("เช็กลิสต์ข้อ {v1}", { v1: i + 1 })}
                   value={c.text}
                   onChange={(e) =>
                     set(
@@ -638,7 +641,7 @@ export default function MediaForm({
                       `checklist.${c.id}.text`,
                     )
                   }
-                  placeholder="เช่น เปิดบัญชีที่ account.kmutnb.ac.th"
+                  placeholder={tr("เช่น เปิดบัญชีที่ account.kmutnb.ac.th")}
                   className={ic(`checklist.${c.id}.text`)}
                 />
                 <button
@@ -647,10 +650,10 @@ export default function MediaForm({
                     clearKeys(`checklist.${c.id}.text`);
                     set({ checklist: f.checklist.filter((r) => r.id !== c.id) });
                   }}
-                  aria-label={`ลบเช็กลิสต์ข้อ ${i + 1}`}
+                  aria-label={tr("ลบเช็กลิสต์ข้อ {v1}", { v1: i + 1 })}
                   className={dangerBtn}
                 >
-                  ลบ
+                  {tr("ลบ")}
                 </button>
               </div>
               {err(`checklist.${c.id}.text`)}
@@ -658,27 +661,27 @@ export default function MediaForm({
           )}
         </ReorderList>
         <button type="button" onClick={addChecklist} className={smallBtn}>
-          + เพิ่มข้อ
+          {tr("+ เพิ่มข้อ")}
         </button>
       </Section>
 
       {/* แบบฝึก */}
       <Section
         id="sec-quiz"
-        title="แบบฝึก"
-        hint="สูงสุด 3 ข้อ ข้อละ 3–4 ตัวเลือก เลือกวงกลมหน้าตัวเลือกที่ถูก (นักศึกษาเห็นเฉลยได้ ไม่ใช่ข้อสอบวิจัย)"
+        title={tr("แบบฝึก")}
+        hint={tr("สูงสุด 3 ข้อ ข้อละ 3–4 ตัวเลือก เลือกวงกลมหน้าตัวเลือกที่ถูก (นักศึกษาเห็นเฉลยได้ ไม่ใช่ข้อสอบวิจัย)")}
       >
         {err("quiz")}
         <ReorderList
           items={f.quiz}
           getKey={(q) => q.id}
           onChange={(next) => set({ quiz: next })}
-          label={(i) => `แบบฝึกข้อ ${i + 1}`}
+          label={(i) => tr("แบบฝึกข้อ {v1}", { v1: i + 1 })}
         >
           {(q, qi) => (
             <div className="space-y-3 rounded-lg border border-line bg-canvas p-4">
               <div className="flex items-center justify-between">
-                <p className="font-heading text-navy">ข้อ {qi + 1}</p>
+                <p className="font-heading text-navy">{tr("ข้อ {v1}", { v1: qi + 1 })}</p>
                 <button
                   type="button"
                   onClick={() => {
@@ -693,13 +696,13 @@ export default function MediaForm({
                   }}
                   className={dangerBtn}
                 >
-                  ลบข้อนี้
+                  {tr("ลบข้อนี้")}
                 </button>
               </div>
               <div>
                 <input
                   {...fp(`quiz.${q.id}.question`)}
-                  aria-label={`คำถามข้อ ${qi + 1}`}
+                  aria-label={tr("คำถามข้อ {v1}", { v1: qi + 1 })}
                   value={q.question}
                   onChange={(e) =>
                     set(
@@ -707,7 +710,7 @@ export default function MediaForm({
                       `quiz.${q.id}.question`,
                     )
                   }
-                  placeholder="คำถาม"
+                  placeholder={tr("คำถาม")}
                   className={ic(`quiz.${q.id}.question`)}
                 />
                 {err(`quiz.${q.id}.question`)}
@@ -726,12 +729,12 @@ export default function MediaForm({
                           `quiz.${q.id}.answer`,
                         )
                       }
-                      aria-label={`ตั้งตัวเลือกที่ ${ci + 1} เป็นข้อที่ถูก`}
+                      aria-label={tr("ตั้งตัวเลือกที่ {v1} เป็นข้อที่ถูก", { v1: ci + 1 })}
                       className="size-5 shrink-0 accent-navy"
                     />
                     <input
                       {...fp(`quiz.${q.id}.choice.${c.id}`)}
-                      aria-label={`ข้อ ${qi + 1} ตัวเลือกที่ ${ci + 1}`}
+                      aria-label={tr("ข้อ {v1} ตัวเลือกที่ {v2}", { v1: qi + 1, v2: ci + 1 })}
                       value={c.text}
                       onChange={(e) =>
                         set(
@@ -743,17 +746,17 @@ export default function MediaForm({
                           `quiz.${q.id}.choice.${c.id}`,
                         )
                       }
-                      placeholder={`ตัวเลือกที่ ${ci + 1}`}
+                      placeholder={tr("ตัวเลือกที่ {v1}", { v1: ci + 1 })}
                       className={ic(`quiz.${q.id}.choice.${c.id}`)}
                     />
                     {q.choices.length > 3 ? (
                       <button
                         type="button"
                         onClick={() => removeChoice(q.id, c.id)}
-                        aria-label={`ลบตัวเลือกที่ ${ci + 1} ของข้อ ${qi + 1}`}
+                        aria-label={tr("ลบตัวเลือกที่ {v1} ของข้อ {v2}", { v1: ci + 1, v2: qi + 1 })}
                         className={dangerBtn}
                       >
-                        ลบ
+                        {tr("ลบ")}
                       </button>
                     ) : null}
                   </div>
@@ -763,13 +766,13 @@ export default function MediaForm({
               {err(`quiz.${q.id}.answer`)}
               {q.choices.length < 4 ? (
                 <button type="button" onClick={() => addChoice(q.id)} className={smallBtn}>
-                  + เพิ่มตัวเลือก
+                  {tr("+ เพิ่มตัวเลือก")}
                 </button>
               ) : null}
               <div>
                 <input
                   {...fp(`quiz.${q.id}.explanation`)}
-                  aria-label={`คำอธิบายข้อ ${qi + 1}`}
+                  aria-label={tr("คำอธิบายข้อ {v1}", { v1: qi + 1 })}
                   value={q.explanation}
                   onChange={(e) =>
                     set(
@@ -777,7 +780,7 @@ export default function MediaForm({
                       `quiz.${q.id}.explanation`,
                     )
                   }
-                  placeholder="คำอธิบายเฉลย (ไม่บังคับ)"
+                  placeholder={tr("คำอธิบายเฉลย (ไม่บังคับ)")}
                   className={ic(`quiz.${q.id}.explanation`)}
                 />
                 {err(`quiz.${q.id}.explanation`)}
@@ -787,26 +790,26 @@ export default function MediaForm({
         </ReorderList>
         {f.quiz.length < 3 ? (
           <button type="button" onClick={addQuestion} className={smallBtn}>
-            + เพิ่มคำถาม
+            {tr("+ เพิ่มคำถาม")}
           </button>
         ) : null}
       </Section>
 
       {/* แหล่งข้อมูล */}
-      <Section id="sec-sources" title="แหล่งข้อมูลทางการ" hint="ลิงก์อ้างอิงที่ใช้ทำเนื้อหา พร้อมวันที่ตรวจล่าสุด">
+      <Section id="sec-sources" title={tr("แหล่งข้อมูลทางการ")} hint={tr("ลิงก์อ้างอิงที่ใช้ทำเนื้อหา พร้อมวันที่ตรวจล่าสุด")}>
         {err("sources")}
         <ReorderList
           items={f.sources}
           getKey={(s) => s.key}
           onChange={(next) => set({ sources: next })}
-          label={(i) => `แหล่งข้อมูล ${i + 1}`}
+          label={(i) => tr("แหล่งข้อมูล {v1}", { v1: i + 1 })}
         >
           {(s, i) => (
             <div>
               <div className="grid gap-2 sm:grid-cols-[1fr_1.5fr_10rem_auto]">
                 <input
                   {...fp(`sources.${s.key}.label`)}
-                  aria-label={`แหล่งข้อมูล ${i + 1} ชื่อ`}
+                  aria-label={tr("แหล่งข้อมูล {v1} ชื่อ", { v1: i + 1 })}
                   value={s.label}
                   onChange={(e) =>
                     set(
@@ -814,12 +817,12 @@ export default function MediaForm({
                       `sources.${s.key}.label`,
                     )
                   }
-                  placeholder="ชื่อ เช่น ICIT"
+                  placeholder={tr("ชื่อ เช่น ICIT")}
                   className={ic(`sources.${s.key}.label`)}
                 />
                 <input
                   {...fp(`sources.${s.key}.url`)}
-                  aria-label={`แหล่งข้อมูล ${i + 1} ลิงก์`}
+                  aria-label={tr("แหล่งข้อมูล {v1} ลิงก์", { v1: i + 1 })}
                   value={s.url}
                   onChange={(e) =>
                     set(
@@ -832,7 +835,7 @@ export default function MediaForm({
                 />
                 <input
                   {...fp(`sources.${s.key}.checked_at`)}
-                  aria-label={`แหล่งข้อมูล ${i + 1} วันที่ตรวจ`}
+                  aria-label={tr("แหล่งข้อมูล {v1} วันที่ตรวจ", { v1: i + 1 })}
                   type="date"
                   value={s.checked_at}
                   onChange={(e) =>
@@ -849,10 +852,10 @@ export default function MediaForm({
                     clearKeys(`sources.${s.key}.label`, `sources.${s.key}.url`, `sources.${s.key}.checked_at`);
                     set({ sources: f.sources.filter((r) => r.key !== s.key) });
                   }}
-                  aria-label={`ลบแหล่งข้อมูล ${i + 1}`}
+                  aria-label={tr("ลบแหล่งข้อมูล {v1}", { v1: i + 1 })}
                   className={dangerBtn}
                 >
-                  ลบ
+                  {tr("ลบ")}
                 </button>
               </div>
               {err(`sources.${s.key}.label`)}
@@ -862,25 +865,25 @@ export default function MediaForm({
           )}
         </ReorderList>
         <button type="button" onClick={addSource} className={smallBtn}>
-          + เพิ่มแหล่งข้อมูล
+          {tr("+ เพิ่มแหล่งข้อมูล")}
         </button>
       </Section>
 
       {/* ช่องทางติดต่อ */}
-      <Section id="sec-contacts" title="ช่องทางติดต่อ" hint='แสดงในกล่อง "ติดต่อ" ของหน้าดูวิดีโอ'>
+      <Section id="sec-contacts" title={tr("ช่องทางติดต่อ")} hint={tr("แสดงในกล่อง \"ติดต่อ\" ของหน้าดูวิดีโอ")}>
         {err("contacts")}
         <ReorderList
           items={f.contacts}
           getKey={(c) => c.key}
           onChange={(next) => set({ contacts: next })}
-          label={(i) => `ช่องทางติดต่อ ${i + 1}`}
+          label={(i) => tr("ช่องทางติดต่อ {v1}", { v1: i + 1 })}
         >
           {(c, i) => (
             <div>
               <div className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
                 <input
                   {...fp(`contacts.${c.key}.label`)}
-                  aria-label={`ช่องทางติดต่อ ${i + 1} ชื่อ`}
+                  aria-label={tr("ช่องทางติดต่อ {v1} ชื่อ", { v1: i + 1 })}
                   value={c.label}
                   onChange={(e) =>
                     set(
@@ -888,12 +891,12 @@ export default function MediaForm({
                       `contacts.${c.key}.label`,
                     )
                   }
-                  placeholder="ชื่อ เช่น ICIT Help Center"
+                  placeholder={tr("ชื่อ เช่น ICIT Help Center")}
                   className={ic(`contacts.${c.key}.label`)}
                 />
                 <input
                   {...fp(`contacts.${c.key}.value`)}
-                  aria-label={`ช่องทางติดต่อ ${i + 1} ค่า`}
+                  aria-label={tr("ช่องทางติดต่อ {v1} ค่า", { v1: i + 1 })}
                   value={c.value}
                   onChange={(e) =>
                     set(
@@ -901,12 +904,12 @@ export default function MediaForm({
                       `contacts.${c.key}.value`,
                     )
                   }
-                  placeholder="เช่น LINE @icitkmutnb"
+                  placeholder={tr("เช่น LINE @icitkmutnb")}
                   className={ic(`contacts.${c.key}.value`)}
                 />
                 <input
                   {...fp(`contacts.${c.key}.url`)}
-                  aria-label={`ช่องทางติดต่อ ${i + 1} ลิงก์`}
+                  aria-label={tr("ช่องทางติดต่อ {v1} ลิงก์", { v1: i + 1 })}
                   value={c.url}
                   onChange={(e) =>
                     set(
@@ -914,7 +917,7 @@ export default function MediaForm({
                       `contacts.${c.key}.url`,
                     )
                   }
-                  placeholder="ลิงก์ (ไม่บังคับ)"
+                  placeholder={tr("ลิงก์ (ไม่บังคับ)")}
                   className={ic(`contacts.${c.key}.url`)}
                 />
                 <button
@@ -923,10 +926,10 @@ export default function MediaForm({
                     clearKeys(`contacts.${c.key}.label`, `contacts.${c.key}.value`, `contacts.${c.key}.url`);
                     set({ contacts: f.contacts.filter((r) => r.key !== c.key) });
                   }}
-                  aria-label={`ลบช่องทางติดต่อ ${i + 1}`}
+                  aria-label={tr("ลบช่องทางติดต่อ {v1}", { v1: i + 1 })}
                   className={dangerBtn}
                 >
-                  ลบ
+                  {tr("ลบ")}
                 </button>
               </div>
               {err(`contacts.${c.key}.label`)}
@@ -936,20 +939,20 @@ export default function MediaForm({
           )}
         </ReorderList>
         <button type="button" onClick={addContact} className={smallBtn}>
-          + เพิ่มช่องทางติดต่อ
+          {tr("+ เพิ่มช่องทางติดต่อ")}
         </button>
       </Section>
 
       {/* การเผยแพร่ */}
-      <Section id="sec-publish" title="การเผยแพร่">
+      <Section id="sec-publish" title={tr("การเผยแพร่")}>
         {canPublish ? (
           <>
-            <div role="radiogroup" aria-label="สถานะการเผยแพร่" className="space-y-2">
+            <div role="radiogroup" aria-label={tr("สถานะการเผยแพร่")} className="space-y-2">
               {(
                 [
-                  ["draft", "ฉบับร่าง (นักศึกษายังมองไม่เห็น)"],
-                  ["publish_now", "เผยแพร่ทันที"],
-                  ["schedule", "ตั้งเวลาเผยแพร่"],
+                  ["draft", tr("ฉบับร่าง (นักศึกษายังมองไม่เห็น)")],
+                  ["publish_now", tr("เผยแพร่ทันที")],
+                  ["schedule", tr("ตั้งเวลาเผยแพร่")],
                 ] as const
               ).map(([value, label]) => (
                 <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3">
@@ -967,7 +970,7 @@ export default function MediaForm({
             {f.action === "schedule" ? (
               <div>
                 <label htmlFor="f-publish_at" className={labelClass}>
-                  เริ่มเผยแพร่ (เวลาไทย)
+                  {tr("เริ่มเผยแพร่ (เวลาไทย)")}
                 </label>
                 <input
                   {...fp("publish_at")}
@@ -982,7 +985,7 @@ export default function MediaForm({
             {f.action !== "draft" ? (
               <div>
                 <label htmlFor="f-unpublish_at" className={labelClass}>
-                  หยุดเผยแพร่ (ไม่บังคับ เว้นว่าง = เผยแพร่ตลอด)
+                  {tr("หยุดเผยแพร่ (ไม่บังคับ เว้นว่าง = เผยแพร่ตลอด)")}
                 </label>
                 <input
                   {...fp("unpublish_at")}
@@ -997,29 +1000,29 @@ export default function MediaForm({
           </>
         ) : (
           <p className="text-sm text-muted">
-            บัญชี Teacher บันทึกได้เฉพาะฉบับร่าง เมื่อพร้อมเผยแพร่ ให้ผู้ดูแลระบบ (Admin) ตรวจและเผยแพร่
+            {tr("บัญชี Teacher บันทึกได้เฉพาะฉบับร่าง เมื่อพร้อมเผยแพร่ ให้ผู้ดูแลระบบ (Admin) ตรวจและเผยแพร่")}
           </p>
         )}
       </Section>
 
       <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-4 shadow-xl">
         <button type="submit" disabled={saving} className={btnPrimary}>
-          {saving ? "กำลังบันทึก..." : mode === "create" ? "บันทึกสื่อ" : "บันทึกการแก้ไข"}
+          {saving ? tr("กำลังบันทึก...") : mode === "create" ? tr("บันทึกสื่อ") : tr("บันทึกการแก้ไข")}
         </button>
         <Link href="/admin/media" className={btnSecondary}>
-          ยกเลิก
+          {tr("ยกเลิก")}
         </Link>
         <p role="status" className={`text-sm ${dirty ? "font-medium text-orange-strong" : "text-muted"}`}>
-          {dirty ? "● มีการแก้ไขที่ยังไม่บันทึก" : "ยังไม่มีการแก้ไข"}
+          {dirty ? tr("● มีการแก้ไขที่ยังไม่บันทึก") : tr("ยังไม่มีการแก้ไข")}
         </p>
       </div>
 
       <ConfirmDialog
         open={leaveTo !== null}
-        title="ออกจากหน้านี้โดยไม่บันทึก?"
-        message="คุณแก้ไขข้อมูลไว้แต่ยังไม่ได้กดบันทึก ถ้าออกตอนนี้ สิ่งที่แก้จะหายไป (ไฟล์ที่อัปโหลดไปแล้วยังอยู่ในคลัง แต่ยังไม่ผูกกับสื่อนี้)"
-        confirmLabel="ออกโดยไม่บันทึก"
-        cancelLabel="อยู่ต่อ"
+        title={tr("ออกจากหน้านี้โดยไม่บันทึก?")}
+        message={tr("คุณแก้ไขข้อมูลไว้แต่ยังไม่ได้กดบันทึก ถ้าออกตอนนี้ สิ่งที่แก้จะหายไป (ไฟล์ที่อัปโหลดไปแล้วยังอยู่ในคลัง แต่ยังไม่ผูกกับสื่อนี้)")}
+        confirmLabel={tr("ออกโดยไม่บันทึก")}
+        cancelLabel={tr("อยู่ต่อ")}
         danger
         onConfirm={() => {
           const to = leaveTo;

@@ -4,6 +4,7 @@ import { type FormIssue, type RowKeys, sortChaptersByTime } from "@/lib/form-hel
 import { formatDuration, fromBangkokInputValue, parseDuration, toBangkokInputValue } from "@/lib/format";
 import type { MediaAction } from "@/lib/validators";
 
+import { trNow } from "@/lib/i18n/tr";
 export type ChapterRow = { key: string; time: string; title: string };
 export type ChecklistRow = { id: string; text: string };
 export type SourceRow = { key: string; label: string; url: string; checked_at: string };
@@ -172,7 +173,7 @@ export function buildPayload(f: FormState, canPublish: boolean, now: Date = new 
   let durationSec: number | null = null;
   if (!blank(f.duration)) {
     durationSec = parseDuration(f.duration);
-    if (durationSec === null) issues.push({ key: "duration", message: "ความยาว: ใช้รูปแบบ นาที:วินาที เช่น 5:00" });
+    if (durationSec === null) issues.push({ key: "duration", message: trNow("ความยาว: ใช้รูปแบบ นาที:วินาที เช่น 5:00") });
   }
 
   // บท: แถวไม่ว่าง -> แปลงเวลา -> เรียงตามเวลา
@@ -184,8 +185,8 @@ export function buildPayload(f: FormState, canPublish: boolean, now: Date = new 
       issues.push({
         key: `chapters.${c.key}.time`,
         message: blank(c.time)
-          ? "บท: กรุณากรอกเวลา เช่น 1:30"
-          : `บท: เวลา "${c.time}" ไม่ถูกต้อง ใช้รูปแบบ นาที:วินาที เช่น 1:30`,
+          ? trNow("บท: กรุณากรอกเวลา เช่น 1:30")
+          : trNow("บท: เวลา \"{time}\" ไม่ถูกต้อง ใช้รูปแบบ นาที:วินาที เช่น 1:30", { time: c.time }),
       });
     }
     return { time_sec: sec ?? Number.NaN, title: c.title };
@@ -201,15 +202,15 @@ export function buildPayload(f: FormState, canPublish: boolean, now: Date = new 
   const unpublishAtIso = canPublish && action !== "draft" ? fromBangkokInputValue(f.unpublishAt) : null;
 
   if (action === "schedule" && !publishAtIso) {
-    issues.push({ key: "publish_at", message: "กรุณาระบุเวลาเริ่มเผยแพร่เมื่อเลือกตั้งเวลา" });
+    issues.push({ key: "publish_at", message: trNow("กรุณาระบุเวลาเริ่มเผยแพร่เมื่อเลือกตั้งเวลา") });
   }
   if (action !== "draft") {
     if (blank(f.video169) && blank(f.video916)) {
-      issues.push({ key: "video", message: "ต้องมีไฟล์วิดีโออย่างน้อย 1 ไฟล์ก่อนเผยแพร่ (อัปโหลดในส่วน “ไฟล์”)" });
+      issues.push({ key: "video", message: trNow("ต้องมีไฟล์วิดีโออย่างน้อย 1 ไฟล์ก่อนเผยแพร่ (อัปโหลดในส่วน “ไฟล์”)") });
     }
     const start = action === "schedule" ? publishAtIso : now.toISOString();
     if (unpublishAtIso && start && new Date(unpublishAtIso) <= new Date(start)) {
-      issues.push({ key: "unpublish_at", message: "เวลาหยุดเผยแพร่ต้องอยู่หลังเวลาเริ่มเผยแพร่" });
+      issues.push({ key: "unpublish_at", message: trNow("เวลาหยุดเผยแพร่ต้องอยู่หลังเวลาเริ่มเผยแพร่") });
     }
   }
 

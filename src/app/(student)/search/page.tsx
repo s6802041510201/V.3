@@ -54,9 +54,11 @@ export default async function SearchPage({ searchParams }: Props) {
       />
 
       <section aria-labelledby="contact-title" className={`${cardClass} mt-12 p-6`}>
-        <h2 id="contact-title" className="section-title text-xl">
-          {t.searchPage.contactTitle}
-        </h2>
+        <div className="card-head -mx-6 -mt-6 px-6 py-4">
+          <h2 id="contact-title" className="section-title text-xl">
+            {t.searchPage.contactTitle}
+          </h2>
+        </div>
         {contacts.length === 0 ? (
           <p className="mt-3 text-sm text-muted">{t.searchPage.noContacts}</p>
         ) : (

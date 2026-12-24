@@ -5,8 +5,9 @@
 import { createContext, useCallback, useContext, useMemo } from "react";
 import { type Dict, dictFor } from "@/lib/i18n/dict";
 import { type Lang, langCookieString } from "@/lib/i18n/lang";
+import { type Tr, makeTr } from "@/lib/i18n/tr";
 
-type Ctx = { lang: Lang; t: Dict; setLang: (l: Lang) => void };
+type Ctx = { lang: Lang; t: Dict; tr: Tr; setLang: (l: Lang) => void };
 const I18nContext = createContext<Ctx | null>(null);
 
 export function I18nProvider({ lang, children }: { lang: Lang; children: React.ReactNode }) {
@@ -19,7 +20,7 @@ export function I18nProvider({ lang, children }: { lang: Lang; children: React.R
     },
     [],
   );
-  const value = useMemo(() => ({ lang, t: dictFor(lang), setLang }), [lang, setLang]);
+  const value = useMemo(() => ({ lang, t: dictFor(lang), tr: makeTr(lang), setLang }), [lang, setLang]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

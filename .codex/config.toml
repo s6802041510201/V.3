@@ -1,0 +1,11 @@
+default_permissions = "workspace-only"
+
+[permissions.workspace-only]
+description = "Allow Codex to work only inside the selected project folder."
+extends = ":workspace"
+
+[permissions.workspace-only.filesystem]
+":root" = "deny"
+":minimal" = "read"
+":tmpdir" = "deny"
+":slash_tmp" = "deny"

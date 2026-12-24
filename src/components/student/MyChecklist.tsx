@@ -79,7 +79,7 @@ export default function MyChecklist({
         <div className="mt-6 space-y-6">
           {levels.map((l) => (
             <section key={l.id} aria-labelledby={`lv-${l.id}`} className={`${cardClass} p-5`}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="card-head -mx-5 -mt-5 mb-4 flex flex-wrap items-center justify-between gap-2 px-5 py-3">
                 <h2 id={`lv-${l.id}`} className="section-title text-lg">
                   {t.quest.levelTitle(l.episode_no, l.title)}
                 </h2>

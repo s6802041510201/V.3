@@ -3,6 +3,7 @@
 // กล่องยืนยันแบบ modal ใช้ <dialog> ของเบราว์เซอร์ (ล็อกโฟกัสในกล่อง, กด Esc ปิดได้, คืนโฟกัสให้ปุ่มเดิมเอง)
 import { useEffect, useRef } from "react";
 
+import { useI18n } from "@/lib/i18n/client";
 type Props = {
   open: boolean;
   title: string;
@@ -20,12 +21,13 @@ export default function ConfirmDialog({
   title,
   message,
   confirmLabel,
-  cancelLabel = "ยกเลิก",
+  cancelLabel,
   danger = false,
   busy = false,
   onConfirm,
   onCancel,
 }: Props) {
+  const { tr } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -61,7 +63,7 @@ export default function ConfirmDialog({
             disabled={busy}
             className="inline-flex min-h-11 items-center rounded-md border border-line-strong bg-surface px-5 text-base font-medium text-navy hover:bg-canvas disabled:opacity-60"
           >
-            {cancelLabel}
+            {cancelLabel ?? tr("ยกเลิก")}
           </button>
           <button
             type="button"
@@ -71,7 +73,7 @@ export default function ConfirmDialog({
               danger ? "bg-red-deep hover:bg-brand-hover" : "bg-brand hover:bg-brand-hover"
             }`}
           >
-            {busy ? "กำลังทำรายการ..." : confirmLabel}
+            {busy ? tr("กำลังทำรายการ...") : confirmLabel}
           </button>
         </div>
       </div>

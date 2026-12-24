@@ -6,7 +6,7 @@ import MediaRowMenu from "@/components/admin/MediaRowMenu";
 import AdminPageHeader from "@/components/admin/PageHeader";
 import { badgeClass, btnPrimary, btnSecondary, cardClass, inputClass, labelClass } from "@/components/ui/styles";
 import { requirePermission } from "@/lib/auth";
-import { formatThaiDateTime, LIVE_STATE_CLASS, LIVE_STATE_LABEL } from "@/lib/format";
+import { formatDateTime, LIVE_STATE_CLASS, LIVE_STATE_LABEL } from "@/lib/format";
 import {
   listHref,
   PAGE_SIZE,
@@ -22,7 +22,11 @@ import { fetchMediaList, fetchMediaSummary } from "@/lib/media-list-server";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "คลังสื่อ | FRESHY QUEST" };
+import { getLang, getTr } from "@/lib/i18n/server";
+export async function generateMetadata() {
+  const tr = await getTr();
+  return { title: tr("คลังสื่อ | FRESHY QUEST") };
+}
 
 const BASE = "/admin/media";
 
@@ -31,6 +35,8 @@ export default async function MediaListPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const tr = await getTr();
+  const lang = await getLang();
   const profile = await requirePermission("media.view");
   const params = parseListParams(await searchParams);
   const supabase = await createClient();
@@ -56,18 +62,18 @@ export default async function MediaListPage({
   return (
     <div className="space-y-5">
       <AdminPageHeader
-        title="คลังสื่อ"
-        description="ค้นหา กรอง และจัดการสื่อทุกหัวข้อที่นี่ กดที่ชื่อเรื่องหรือเมนูท้ายแถวเพื่อแก้ไข"
+        title={tr("คลังสื่อ")}
+        description={tr("ค้นหา กรอง และจัดการสื่อทุกหัวข้อที่นี่ กดที่ชื่อเรื่องหรือเมนูท้ายแถวเพื่อแก้ไข")}
         actions={
           <>
             {can(profile.role, "media.delete") ? (
               <Link href="/admin/media/trash" className={btnSecondary}>
-                ถังขยะ
+                {tr("ถังขยะ")}
               </Link>
             ) : null}
             {can(profile.role, "media.create") ? (
               <Link href="/admin/media/new" className={btnPrimary}>
-                + เพิ่มสื่อ
+                {tr("+ เพิ่มสื่อ")}
               </Link>
             ) : null}
           </>
@@ -76,12 +82,12 @@ export default async function MediaListPage({
 
       {error ? (
         <p role="alert" className="rounded-lg bg-red/10 px-4 py-3 text-sm text-red-strong">
-          {error} กรุณาลองรีเฟรชหน้า
+          {tr("{error} กรุณาลองรีเฟรชหน้า", { error })}
         </p>
       ) : null}
 
       {/* กรองตามสถานะ (พร้อมจำนวน) */}
-      <nav aria-label="กรองตามสถานะ" className="flex flex-wrap gap-2 pt-1">
+      <nav aria-label={tr("กรองตามสถานะ")} className="flex flex-wrap gap-2 pt-1">
         {STATE_FILTERS.map((s) => {
           const active = params.state === s;
           return (
@@ -93,7 +99,7 @@ export default async function MediaListPage({
                 active ? "bg-brand text-white ring-navy" : "bg-surface text-navy ring-line-strong hover:bg-canvas"
               }`}
             >
-              {STATE_FILTER_LABEL[s]}{" "}
+              {tr(STATE_FILTER_LABEL[s])}{" "}
               <span className={active ? "text-white/85" : "text-muted"}>({summary.counts[s]})</span>
             </Link>
           );
@@ -105,16 +111,16 @@ export default async function MediaListPage({
         {params.state !== "all" ? <input type="hidden" name="state" value={params.state} /> : null}
         <div>
           <label htmlFor="q" className={labelClass}>
-            ค้นหา (ชื่อเรื่อง คำอธิบาย slug หมวดหมู่)
+            {tr("ค้นหา (ชื่อเรื่อง คำอธิบาย slug หมวดหมู่)")}
           </label>
-          <input id="q" name="q" type="search" defaultValue={params.q} placeholder="พิมพ์คำที่ต้องการ" className={inputClass} />
+          <input id="q" name="q" type="search" defaultValue={params.q} placeholder={tr("พิมพ์คำที่ต้องการ")} className={inputClass} />
         </div>
         <div>
           <label htmlFor="category" className={labelClass}>
-            หมวดหมู่
+            {tr("หมวดหมู่")}
           </label>
           <select id="category" name="category" defaultValue={params.category} className={inputClass}>
-            <option value="">ทุกหมวด</option>
+            <option value="">{tr("ทุกหมวด")}</option>
             {categories.map((c) => (
               <option key={c} value={c}>
                 {c}
@@ -124,23 +130,23 @@ export default async function MediaListPage({
         </div>
         <div>
           <label htmlFor="sort" className={labelClass}>
-            เรียงตาม
+            {tr("เรียงตาม")}
           </label>
           <select id="sort" name="sort" defaultValue={params.sort} className={inputClass}>
             {SORTS.map((s) => (
               <option key={s} value={s}>
-                {SORT_LABEL[s]}
+                {tr(SORT_LABEL[s])}
               </option>
             ))}
           </select>
         </div>
         <div className="flex items-end gap-2">
           <button type="submit" className={btnPrimary}>
-            ค้นหา
+            {tr("ค้นหา")}
           </button>
           {hasFilters ? (
             <Link href={listHref(BASE, params, { q: "", state: "all", category: "", page: 1 })} className={btnSecondary}>
-              ล้าง
+              {tr("ล้าง")}
             </Link>
           ) : null}
         </div>
@@ -149,21 +155,26 @@ export default async function MediaListPage({
       <p className="text-sm text-muted" role="status">
         {list.total === 0
           ? hasFilters
-            ? "ไม่พบสื่อที่ตรงกับตัวกรอง"
-            : "ยังไม่มีสื่อ"
-          : `แสดง ${firstShown}–${lastShown} จาก ${list.total} รายการ${hasFilters ? " (ตามตัวกรอง)" : ""}`}
+            ? tr("ไม่พบสื่อที่ตรงกับตัวกรอง")
+            : tr("ยังไม่มีสื่อ")
+          : tr("แสดง {firstShown}–{lastShown} จาก {total} รายการ{filtered}", {
+              firstShown,
+              lastShown,
+              total: list.total,
+              filtered: hasFilters ? tr(" (ตามตัวกรอง)") : "",
+            })}
       </p>
 
       <div className={`${cardClass} overflow-x-auto`}>
         <table className="w-full min-w-[34rem] text-left text-sm">
           <thead className="border-b border-line bg-canvas text-left text-muted">
             <tr>
-              <th scope="col" className="px-5 py-3.5 font-semibold">หัวข้อ</th>
-              <th scope="col" className="px-5 py-3.5 font-semibold">ชื่อเรื่อง</th>
-              <th scope="col" className="hidden px-5 py-3.5 font-semibold sm:table-cell">หมวดหมู่</th>
-              <th scope="col" className="px-5 py-3.5 font-semibold">สถานะ</th>
-              <th scope="col" className="hidden px-5 py-3.5 font-semibold md:table-cell">แก้ไขล่าสุด</th>
-              <th scope="col" className="px-5 py-3.5"><span className="sr-only">การจัดการ</span></th>
+              <th scope="col" className="px-5 py-3.5 font-semibold">{tr("หัวข้อ")}</th>
+              <th scope="col" className="px-5 py-3.5 font-semibold">{tr("ชื่อเรื่อง")}</th>
+              <th scope="col" className="hidden px-5 py-3.5 font-semibold sm:table-cell">{tr("หมวดหมู่")}</th>
+              <th scope="col" className="px-5 py-3.5 font-semibold">{tr("สถานะ")}</th>
+              <th scope="col" className="hidden px-5 py-3.5 font-semibold md:table-cell">{tr("แก้ไขล่าสุด")}</th>
+              <th scope="col" className="px-5 py-3.5"><span className="sr-only">{tr("การจัดการ")}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -179,11 +190,11 @@ export default async function MediaListPage({
                 <td className="hidden px-5 py-4 text-muted sm:table-cell">{m.category || "-"}</td>
                 <td className="px-5 py-4">
                   <span className={`${badgeClass} ${LIVE_STATE_CLASS[m.live_state]}`}>
-                    {LIVE_STATE_LABEL[m.live_state]}
+                    {tr(LIVE_STATE_LABEL[m.live_state])}
                   </span>
                 </td>
                 <td className="hidden whitespace-nowrap px-5 py-4 text-muted md:table-cell">
-                  {formatThaiDateTime(m.updated_at)}
+                  {formatDateTime(m.updated_at, lang)}
                 </td>
                 <td className="px-5 py-4 text-right">
                   <MediaRowMenu
@@ -203,16 +214,16 @@ export default async function MediaListPage({
                 <td colSpan={6} className="px-5 py-12 text-center text-muted">
                   {hasFilters ? (
                     <>
-                      ไม่พบสื่อที่ตรงกับตัวกรอง{" "}
+                      {tr("ไม่พบสื่อที่ตรงกับตัวกรอง ")}
                       <Link
                         href={listHref(BASE, params, { q: "", state: "all", category: "", page: 1 })}
                         className="font-medium text-navy underline underline-offset-4"
                       >
-                        ล้างตัวกรอง
+                        {tr("ล้างตัวกรอง")}
                       </Link>
                     </>
                   ) : (
-                    <>ยังไม่มีสื่อ กด &ldquo;+ เพิ่มสื่อ&rdquo; เพื่อเริ่มต้น</>
+                    <>{tr("ยังไม่มีสื่อ กด “+ เพิ่มสื่อ” เพื่อเริ่มต้น")}</>
                   )}
                 </td>
               </tr>
@@ -222,10 +233,10 @@ export default async function MediaListPage({
       </div>
 
       {pages > 1 ? (
-        <nav aria-label="แบ่งหน้า" className="flex flex-wrap items-center justify-center gap-2 pt-2">
+        <nav aria-label={tr("แบ่งหน้า")} className="flex flex-wrap items-center justify-center gap-2 pt-2">
           {params.page > 1 ? (
             <Link href={listHref(BASE, params, { page: params.page - 1 })} className={btnSecondary} rel="prev">
-              ← ก่อนหน้า
+              {tr("← ก่อนหน้า")}
             </Link>
           ) : null}
           {pageWindow(params.page, pages).map((p, i) =>
@@ -237,7 +248,7 @@ export default async function MediaListPage({
               <Link
                 key={p}
                 href={listHref(BASE, params, { page: p })}
-                aria-label={`หน้า ${p}`}
+                aria-label={tr("หน้า {p}", { p })}
                 aria-current={p === params.page ? "page" : undefined}
                 className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-3 text-center text-sm font-medium ring-1 ${
                   p === params.page ? "bg-brand text-white ring-navy" : "bg-surface text-navy ring-line-strong hover:bg-canvas"
@@ -249,7 +260,7 @@ export default async function MediaListPage({
           )}
           {params.page < pages ? (
             <Link href={listHref(BASE, params, { page: params.page + 1 })} className={btnSecondary} rel="next">
-              ถัดไป →
+              {tr("ถัดไป →")}
             </Link>
           ) : null}
         </nav>

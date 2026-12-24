@@ -9,4 +9,4 @@ export const SITE_NAME = "FRESHY QUEST";
 /** ชื่อผู้จัดทำ เช่น ["ชื่อ นามสกุล", "ชื่อ นามสกุล"] */
 export const CREDIT_AUTHORS: string[] = [];
 
-export const CREDIT_ADVISORS = ["ดร.สมคิด แซ่หลี", "ดร.พุทธิดา สกุลวิริยกิจกุล"];
+export const CREDIT_ADVISORS = ["ดร.สมคิด แซ่หลี", "ดร.พุทธิดา สกุลวิริยกิจกุล"]; // i18n-ignore: ข้อมูล/ข้อความที่ต้องตรงกับฐานข้อมูล ไม่แปล

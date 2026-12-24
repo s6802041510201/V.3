@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { NavIconName } from "@/components/admin/nav";
 
+import { useI18n } from "@/lib/i18n/client";
 export type NavLinkItem = { href: string; label: string; ready: boolean; icon: NavIconName; group: string | null };
 
 function Icon({ name }: { name: NavIconName }) {
@@ -72,6 +73,13 @@ function Icon({ name }: { name: NavIconName }) {
           <path d="M2.5 20a6.5 6.5 0 0113 0M16 4.8a3.5 3.5 0 010 6.4M18 14.5a6.5 6.5 0 013.5 5.5" />
         </svg>
       );
+    case "film":
+      return (
+        <svg {...common}>
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4" />
+        </svg>
+      );
     case "history":
       return (
         <svg {...common}>
@@ -83,6 +91,7 @@ function Icon({ name }: { name: NavIconName }) {
 }
 
 export default function NavLinks({ items }: { items: NavLinkItem[] }) {
+  const { tr } = useI18n();
   const pathname = usePathname();
 
   // เมนูที่ href ยาวที่สุดและตรงกับ path ปัจจุบัน = เมนูที่ active
@@ -100,11 +109,11 @@ export default function NavLinks({ items }: { items: NavLinkItem[] }) {
   }
 
   return (
-    <nav aria-label="เมนูหลังบ้าน" className="flex gap-1 overflow-x-auto md:flex-col md:gap-6 md:overflow-visible">
+    <nav aria-label={tr("เมนูหลังบ้าน")} className="flex gap-1 overflow-x-auto md:flex-col md:gap-6 md:overflow-visible">
       {groups.map((g) => (
         <div key={g.name ?? "top"} className="flex gap-1 md:flex-col">
           {g.name ? (
-            <p className="hidden px-3 pb-1 text-xs font-semibold tracking-wide text-muted md:block">{g.name}</p>
+            <p className="hidden px-3 pb-1 text-xs font-semibold tracking-wide text-muted md:block">{tr(g.name)}</p>
           ) : null}
           {g.items.map((item) => {
             if (!item.ready) {
@@ -116,9 +125,9 @@ export default function NavLinks({ items }: { items: NavLinkItem[] }) {
                 >
                   <span className="flex items-center gap-3 whitespace-nowrap">
                     <Icon name={item.icon} />
-                    {item.label}
+                    {tr(item.label)}
                   </span>
-                  <span className="hidden shrink-0 whitespace-nowrap rounded bg-canvas px-2 py-0.5 text-xs md:inline">เร็ว ๆ นี้</span>
+                  <span className="hidden shrink-0 whitespace-nowrap rounded bg-canvas px-2 py-0.5 text-xs md:inline">{tr("เร็ว ๆ นี้")}</span>
                 </span>
               );
             }
@@ -135,7 +144,7 @@ export default function NavLinks({ items }: { items: NavLinkItem[] }) {
                 }`}
               >
                 <Icon name={item.icon} />
-                {item.label}
+                {tr(item.label)}
               </Link>
             );
           })}

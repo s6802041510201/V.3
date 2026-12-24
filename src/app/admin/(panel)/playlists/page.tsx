@@ -4,9 +4,14 @@ import { cardClass } from "@/components/ui/styles";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "จัดการ Playlist | FRESHY QUEST" };
+import { getTr } from "@/lib/i18n/server";
+export async function generateMetadata() {
+  const tr = await getTr();
+  return { title: tr("จัดการ Playlist | FRESHY QUEST") };
+}
 
 export default async function PlaylistsPage() {
+  const tr = await getTr();
   await requirePermission("playlists.manage");
   const supabase = await createClient();
   const [playlistResult, mediaResult, itemResult] = await Promise.all([
@@ -39,13 +44,13 @@ export default async function PlaylistsPage() {
   return (
     <div>
       <AdminPageHeader
-        title="จัดการ Playlist"
-        description="จัดกลุ่มและเรียงลำดับหัวข้อ เลือกชุดที่แสดงบนหน้าแรกได้หนึ่งชุด"
+        title={tr("จัดการ Playlist")}
+        description={tr("จัดกลุ่มและเรียงลำดับหัวข้อ เลือกชุดที่แสดงบนหน้าแรกได้หนึ่งชุด")}
       />
 
       {error ? (
         <p role="alert" className={`${cardClass} mb-6 border-red/30 bg-red/5 p-4 text-red-strong`}>
-          โหลดข้อมูล Playlist ไม่สำเร็จ กรุณาตรวจการเชื่อมต่อ Supabase และสิทธิ์ของบัญชี
+          {tr("โหลดข้อมูล Playlist ไม่สำเร็จ กรุณาตรวจการเชื่อมต่อ Supabase และสิทธิ์ของบัญชี")}
         </p>
       ) : (
         <PlaylistManager playlists={playlists} media={allMedia} />

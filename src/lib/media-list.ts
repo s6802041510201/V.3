@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n/tr";
 // พารามิเตอร์ของรายการสื่อในหลังบ้าน (F04): ค้นหา กรองสถานะ/หมวด เรียง แบ่งหน้า
 // เป็นฟังก์ชันล้วน (ไม่แตะฐานข้อมูล) ใช้ร่วมกันระหว่างหน้า /admin/media และ GET /api/admin/media
 // URL เป็นแหล่งความจริงของตัวกรอง: แชร์ลิงก์/กดย้อนกลับ/รีเฟรชแล้วได้ผลเหมือนเดิม
@@ -8,18 +9,18 @@ export const STATE_FILTERS = ["all", "draft", "scheduled", "live", "expired"] as
 export type StateFilter = (typeof STATE_FILTERS)[number];
 
 export const STATE_FILTER_LABEL: Record<StateFilter, string> = {
-  all: "ทั้งหมด",
-  draft: "ฉบับร่าง",
-  scheduled: "ตั้งเวลาไว้",
-  live: "กำลังเผยแพร่",
-  expired: "หมดเวลาแล้ว",
+  all: tx("ทั้งหมด"),
+  draft: tx("ฉบับร่าง"),
+  scheduled: tx("ตั้งเวลาไว้"),
+  live: tx("กำลังเผยแพร่"),
+  expired: tx("หมดเวลาแล้ว"),
 };
 
 export const SORTS = ["episode", "updated"] as const;
 export type Sort = (typeof SORTS)[number];
 export const SORT_LABEL: Record<Sort, string> = {
-  episode: "หมายเลขหัวข้อ",
-  updated: "แก้ไขล่าสุด",
+  episode: tx("หมายเลขหัวข้อ"),
+  updated: tx("แก้ไขล่าสุด"),
 };
 
 export type ListParams = {

@@ -28,7 +28,9 @@
   --color-brand: #1f2b5c;
   --color-band: #1f2b5c; /* พื้นแถบใหญ่ ๆ (แถบบน ฮีโร่ ท้ายเว็บ) แยกจาก brand เพื่อให้ธีมมืดใช้สีทึบลึกกว่าปุ่ม */
   --color-brand-hover: #0f1738;
-  --color-input: #7b86a3; /* เส้นขอบช่องกรอก (คอนทราสต์ >= 3:1) */
+  --color-input: #5d6a9c; /* เส้นขอบช่องกรอก (ชุด Maksuk × Navy: 4.9:1 บนพื้นหน้า) */
+  --color-edge: #5d6a9c; /* เส้นขอบการ์ด/กรอบหลัก (เด่นชัดกว่าเส้นแบ่งทั่วไป) */
+  --color-maksuk: #ac3520; /* แดงเลือดหมู สีประจำ มจพ. ใช้เป็นเส้นเน้นใต้แถบหัวเว็บเท่านั้น */
   --color-orange-deep: #c4491a;
   --color-teal-deep: #17695d;
   --color-red-deep: #b83535;
@@ -40,12 +42,14 @@
   --color-peri-strong: #5a63c4;
   --color-teal-strong: #17695d;
   --color-red-strong: #b83535;
+  --color-amber: #f2b705; /* เหลืองอำพัน: สถานะ "ฉบับร่าง/รอดำเนินการ" */
+  --color-amber-strong: #7a4d00;
 
   /* พื้นผิวและตัวอักษร */
   --color-ink: #0f1738; /* ตัวอักษรหลัก */
   --color-canvas: #f5f7fc; /* พื้นหลังหน้า (สว่าง) */
-  --color-line: #dfe4f1; /* เส้นขอบ */
-  --color-line-strong: #8791b3; /* เส้นขอบปุ่ม/ตัวเลือกที่ต้องกด (เห็นชัดกว่าเส้นแบ่งทั่วไป) */
+  --color-line: #c3cae6; /* เส้นแบ่งทั่วไป */
+  --color-line-strong: #5d6a9c; /* เส้นขอบปุ่ม/ตัวเลือกที่ต้องกด (เห็นชัดกว่าเส้นแบ่งทั่วไป) */
   --color-tint: #e6eaf7; /* พื้นฟ้าอ่อนสำหรับป้าย/ไอคอน/เมนูที่เลือก */
   --color-muted: #4a5578; /* ข้อความรอง */
 
@@ -120,6 +124,102 @@ p {
   border-radius: 2px;
   background: var(--color-orange);
   flex-shrink: 0;
+}
+
+/*
+  แถบหัวข้อของการ์ด (ใช้ class card-head บนแถบที่อยู่บนสุดของการ์ด)
+  สว่าง: พื้นส้มอ่อน + แถบส้มด้านซ้าย + เส้นส้มเข้มด้านล่าง
+  มืด: พื้นฟ้าเข้มอมฟ้าอ่อน + แถบ/เส้นสีฟ้า (Holo Cyan) + แสงเรือง
+  ความคมชัดสูง: ตัดแสงเรืองออก ใช้พื้นเรียบและเส้นเข้ม
+*/
+:root {
+  --head-bg: #ffe7d6;
+  --head-fg: #0f1738;
+  --head-bar: #e8622c;
+  --head-edge: #c4491a;
+  --head-glow: transparent;
+}
+html[data-theme="dark"] {
+  --head-bg: #1d395a;
+  --head-fg: #e6f8ff;
+  --head-bar: #3fc6ff;
+  --head-edge: rgb(63 198 255 / 0.65);
+  --head-glow: rgb(63 198 255 / 0.35);
+}
+html[data-contrast="high"] {
+  --head-bg: #e3e8fa;
+  --head-fg: #000000;
+  --head-bar: #0b1330;
+  --head-edge: #0b1330;
+  --head-glow: transparent;
+}
+html[data-theme="dark"][data-contrast="high"] {
+  --head-bg: #12183a;
+  --head-fg: #ffffff;
+  --head-bar: #ffffff;
+  --head-edge: #ffffff;
+  --head-glow: transparent;
+}
+.card-head {
+  background: var(--head-bg);
+  color: var(--head-fg);
+  border-bottom: 1.5px solid var(--head-edge);
+  box-shadow:
+    inset 5px 0 0 var(--head-bar),
+    0 0 16px var(--head-glow);
+  border-top-left-radius: calc(var(--radius-lg) - 1.5px);
+  border-top-right-radius: calc(var(--radius-lg) - 1.5px);
+  position: relative;
+}
+.card-head h2,
+.card-head h3 {
+  color: var(--head-fg);
+}
+.card-head :is(p, a) {
+  color: inherit;
+}
+html[data-theme="dark"] .card-head h2,
+html[data-theme="dark"] .card-head h3 {
+  text-shadow: 0 0 12px var(--head-glow);
+}
+html[data-contrast="high"] .card-head h2,
+html[data-contrast="high"] .card-head h3 {
+  text-shadow: none;
+}
+
+/* แถบหัวหน้าของหน้าหลังบ้าน (ชื่อหน้า + คำอธิบาย + ปุ่ม): สว่างเป็นฟ้าอ่อน มืดเป็นฟ้าเรืองแสงเหมือนแถบหัวข้อการ์ด */
+:root {
+  --ph-bg: #d9e8fb;
+  --ph-edge: #8fb3e6;
+}
+html[data-theme="dark"] {
+  --ph-bg: #1d395a;
+  --ph-edge: rgb(63 198 255 / 0.65);
+}
+html[data-contrast="high"] {
+  --ph-bg: #e3e8fa;
+  --ph-edge: #0b1330;
+}
+html[data-theme="dark"][data-contrast="high"] {
+  --ph-bg: #12183a;
+  --ph-edge: #ffffff;
+}
+.page-head {
+  background: var(--ph-bg);
+  border: 1.5px solid var(--ph-edge);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 16px var(--head-glow);
+}
+.page-head h1 {
+  color: var(--head-fg-ph, var(--color-navy));
+}
+html[data-theme="dark"] .page-head h1 {
+  color: #e6f8ff;
+  text-shadow: 0 0 12px var(--head-glow);
+}
+html[data-contrast="high"] .page-head h1 {
+  color: var(--color-ink);
+  text-shadow: none;
 }
 
 /* ตัวเลขที่ต้องเรียงตรงกัน (เวลา จำนวน) */
@@ -309,6 +409,63 @@ html[data-text="xl"] {
   font-size: 150%;
 }
 
+/* ลดการเคลื่อนไหวและเอฟเฟกต์ (สวิตช์ในเมนูตั้งค่า): หยุดแอนิเมชัน/การเลื่อนนุ่ม ซ่อนลวดลายตกแต่งและเอฟเฟกต์เบลอ ให้เครื่องช้าทำงานลื่นขึ้น */
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  backdrop-filter: none !important;
+}
+html[data-motion="reduce"] .float-slow,
+html[data-motion="reduce"] .float-slower {
+  animation: none;
+}
+html[data-motion="reduce"] .confetti-piece,
+html[data-motion="reduce"] .decor {
+  display: none;
+}
+
+/* ระยะห่างข้อความ: เพิ่มระยะระหว่างตัวอักษร/คำ (สืบทอดจาก html) และระยะบรรทัดของข้อความทุกชนิด (ระดับ "กว้างมาก" ใกล้เกณฑ์ WCAG 1.4.12) */
+html[data-spacing="relaxed"] {
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+}
+html[data-spacing="loose"] {
+  letter-spacing: 0.05em;
+  word-spacing: 0.16em;
+}
+html[data-spacing="relaxed"] :where(p, li, dd, dt, td, th, label, blockquote, figcaption, summary, legend, h1, h2, h3, h4, h5, h6, a, span) {
+  line-height: 1.8 !important;
+}
+html[data-spacing="loose"] :where(p, li, dd, dt, td, th, label, blockquote, figcaption, summary, legend, h1, h2, h3, h4, h5, h6, a, span) {
+  line-height: 2.1 !important;
+}
+
+/* ถนอมสายตา: ชั้นสีโทนอุ่นวางทับทั้งหน้า (คูณสี) ลดแสงสีฟ้า คลิกทะลุได้ ไม่ติดตอนพิมพ์ */
+html[data-comfort="low"]::after,
+html[data-comfort="high"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+html[data-comfort="low"]::after {
+  background: rgb(255 238 208);
+}
+html[data-comfort="high"]::after {
+  background: rgb(255 214 160);
+}
+@media print {
+  html[data-comfort]::after {
+    display: none;
+  }
+}
+
 /*
   ความคมชัดสูง: เปลี่ยนค่าตัวแปรสีทั้งเว็บ (ตัวอักษรทุกคู่สีคอนทราสต์ >= 7:1 ระดับ AAA)
   พื้นหลังขาวล้วน ตัวอักษรดำ/Navy เข้ม เส้นขอบเข้มชัด
@@ -319,6 +476,7 @@ html[data-contrast="high"] {
   --color-band: #0b1330;
   --color-brand-hover: #000000;
   --color-input: #0b1330;
+  --color-edge: #0b1330;
   --color-ink: #000000;
   --color-canvas: #ffffff;
   --color-line: #3b4668;
@@ -332,6 +490,7 @@ html[data-contrast="high"] {
   --color-teal-strong: #0e5a4e;
   --color-red: #8a1c1c;
   --color-red-strong: #8a1c1c;
+  --color-amber-strong: #5c3a00;
   --color-peri-strong: #2b3590;
   --color-cyan: #7be0ff;
 }
@@ -339,21 +498,24 @@ html[data-contrast="high"] {
 html[data-theme="dark"] {
   color-scheme: dark;
   --color-navy: #bcc7ff;
-  --color-ink: #e9edfb;
-  --color-canvas: #0b1022;
-  --color-surface: #141c38;
-  --color-line: #28345f;
-  --color-line-strong: #6371a3;
-  --color-tint: #1f2a56;
-  --color-muted: #aeb7d9;
+  --color-ink: #e8ebf7;
+  --color-canvas: #0e1326;
+  --color-surface: #171e3a;
+  --color-line: #3a4a85;
+  --color-line-strong: #8c99d6;
+  --color-edge: #8c99d6;
+  --color-maksuk: #e0664d;
+  --color-tint: #232d5a;
+  --color-muted: #b3bbdb;
   --color-brand: #2a3a9c;
-  --color-band: #131b4d;
+  --color-band: #1b2349;
   --color-brand-hover: #3a4cc0;
-  --color-input: #8793c2;
+  --color-input: #8c99d6;
   --color-orange-strong: #ffa070;
   --color-teal-strong: #62d6c3;
   --color-red-strong: #ff9494;
   --color-peri-strong: #b3bcff;
+  --color-amber-strong: #f2c46d;
 }
 
 html[data-contrast="high"] input,
@@ -373,6 +535,7 @@ html[data-theme="dark"][data-contrast="high"] {
   --color-surface: #000000;
   --color-line: #ffffff;
   --color-line-strong: #ffffff;
+  --color-edge: #ffffff;
   --color-tint: #12183a;
   --color-muted: #e6eaff;
   --color-brand: #0d1450;
@@ -382,6 +545,7 @@ html[data-theme="dark"][data-contrast="high"] {
   --color-orange-strong: #ffb08a;
   --color-teal-strong: #7ae8d5;
   --color-red-strong: #ffb0b0;
+  --color-amber-strong: #ffd98a;
   --color-peri-strong: #c9d0ff;
   --color-cyan: #7be0ff;
 }

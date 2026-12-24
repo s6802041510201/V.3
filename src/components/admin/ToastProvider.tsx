@@ -4,6 +4,7 @@
 // อ่านออกเสียงได้ (aria-live) หายเองใน 5 วินาที (ข้อผิดพลาด 8 วินาที) กดปิดเองได้ และไม่ต้องใช้เมาส์
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 
+import { useI18n } from "@/lib/i18n/client";
 type Kind = "success" | "error" | "info";
 type Item = { id: number; kind: Kind; message: string };
 type Ctx = { toast: (message: string, kind?: Kind) => void };
@@ -23,6 +24,7 @@ const KIND_BADGE: Record<Kind, string> = {
 };
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const { tr } = useI18n();
   const [items, setItems] = useState<Item[]>([]);
   const nextId = useRef(1);
 
@@ -65,7 +67,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => dismiss(t.id)}
-              aria-label="ปิดการแจ้งเตือน"
+              aria-label={tr("ปิดการแจ้งเตือน")}
               className="-m-2 inline-flex size-10 items-center justify-center rounded-md text-muted hover:bg-canvas hover:text-ink"
             >
               ✕

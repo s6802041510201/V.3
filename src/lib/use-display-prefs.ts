@@ -6,8 +6,10 @@ import {
   applyPrefs,
   DEFAULT_PREFS,
   DISPLAY_KEY,
+  type ComfortPref,
   type DisplayPrefs,
   parsePrefs,
+  type SpacingPref,
   type TextSize,
   type ThemePref,
 } from "@/lib/display-prefs";
@@ -72,6 +74,9 @@ export function useDisplayPrefs() {
   const setText = useCallback((text: TextSize) => write({ ...getSnapshot(), text }), []);
   const setContrast = useCallback((contrast: boolean) => write({ ...getSnapshot(), contrast }), []);
   const setTheme = useCallback((theme: ThemePref) => write({ ...getSnapshot(), theme }), []);
+  const setReduceMotion = useCallback((reduceMotion: boolean) => write({ ...getSnapshot(), reduceMotion }), []);
+  const setSpacing = useCallback((spacing: SpacingPref) => write({ ...getSnapshot(), spacing }), []);
+  const setComfort = useCallback((comfort: ComfortPref) => write({ ...getSnapshot(), comfort }), []);
   const reset = useCallback(() => write(DEFAULT_PREFS), []);
-  return { prefs, setText, setContrast, setTheme, reset };
+  return { prefs, setText, setContrast, setTheme, setReduceMotion, setSpacing, setComfort, reset };
 }

@@ -8,7 +8,7 @@ export default async function SiteHeader() {
   const { t } = await getDict();
   const [first, ...rest] = t.site.name.split(" ");
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface">
+    <header className="sticky top-0 z-30 border-b-[3px] border-maksuk bg-surface">
       <div className="hidden bg-band text-white sm:block">
         <p className="mx-auto max-w-6xl px-4 py-1.5 text-xs sm:px-6">{t.site.university}</p>
       </div>

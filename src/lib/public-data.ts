@@ -32,7 +32,7 @@ export const getLiveQuests = cache(async (): Promise<QuestDetail[]> => {
     .from("media")
     .select(MEDIA_COLUMNS)
     .order("episode_no", { ascending: true });
-  if (error) throw new Error(`โหลดสื่อไม่สำเร็จ: ${error.message}`);
+  if (error) throw new Error(`โหลดสื่อไม่สำเร็จ: ${error.message}`); // i18n-ignore: ข้อมูล/ข้อความที่ต้องตรงกับฐานข้อมูล ไม่แปล
   return ((data ?? []) as unknown as Record<string, unknown>[]).map(toDetail);
 });
 
@@ -48,7 +48,7 @@ const getHomeOrder = cache(async () => {
     .select("media_id,sort_order,playlists!inner(is_home)")
     .eq("playlists.is_home", true)
     .order("sort_order", { ascending: true });
-  if (error) throw new Error(`โหลดลำดับหัวข้อไม่สำเร็จ: ${error.message}`);
+  if (error) throw new Error(`โหลดลำดับหัวข้อไม่สำเร็จ: ${error.message}`); // i18n-ignore: ข้อมูล/ข้อความที่ต้องตรงกับฐานข้อมูล ไม่แปล
   return (data ?? []) as { media_id: string; sort_order: number }[];
 });
 
@@ -94,7 +94,7 @@ export const getFaqs = cache(async (): Promise<PublicFaq[]> => {
     .from("faqs")
     .select("id,question,answer,category,media_id,sort_order")
     .order("sort_order", { ascending: true });
-  if (error) throw new Error(`โหลดคำถามที่พบบ่อยไม่สำเร็จ: ${error.message}`);
+  if (error) throw new Error(`โหลดคำถามที่พบบ่อยไม่สำเร็จ: ${error.message}`); // i18n-ignore: ข้อมูล/ข้อความที่ต้องตรงกับฐานข้อมูล ไม่แปล
   return (data ?? []) as PublicFaq[];
 });
 

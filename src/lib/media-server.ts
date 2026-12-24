@@ -3,6 +3,7 @@
 import type { RoleName } from "@/lib/permissions";
 import type { MediaInput } from "@/lib/validators";
 
+import { tx } from "@/lib/i18n/tr";
 export type ExistingMedia = {
   status: "draft" | "scheduled" | "published";
   publish_at: string | null;
@@ -62,7 +63,7 @@ export function buildMediaRow(
         ? existing.publish_at
         : now.toISOString();
   } else {
-    if (!input.publish_at) return { error: "กรุณาระบุเวลาเริ่มเผยแพร่เมื่อเลือกตั้งเวลา" };
+    if (!input.publish_at) return { error: tx("กรุณาระบุเวลาเริ่มเผยแพร่เมื่อเลือกตั้งเวลา") };
     publishAt = input.publish_at;
     status = new Date(publishAt) > now ? "scheduled" : "published";
   }
@@ -71,12 +72,12 @@ export function buildMediaRow(
     if (!input.video_169_path && !input.video_916_path) {
       return {
         error:
-          "ต้องมีไฟล์วิดีโออย่างน้อย 1 ไฟล์ก่อนเผยแพร่ (ตอนนี้กรอกชื่อไฟล์เองได้ หรือรอปุ่มอัปโหลดในขั้น F03)",
+          tx("ต้องมีไฟล์วิดีโออย่างน้อย 1 ไฟล์ก่อนเผยแพร่ (ตอนนี้กรอกชื่อไฟล์เองได้ หรือรอปุ่มอัปโหลดในขั้น F03)"),
       };
     }
   }
   if (unpublishAt && publishAt && new Date(unpublishAt) <= new Date(publishAt)) {
-    return { error: "เวลาหยุดเผยแพร่ต้องอยู่หลังเวลาเริ่มเผยแพร่" };
+    return { error: tx("เวลาหยุดเผยแพร่ต้องอยู่หลังเวลาเริ่มเผยแพร่") };
   }
 
   return {
@@ -90,31 +91,31 @@ export function mapDbError(error: SupabaseLikeError): { message: string; status:
   switch (error?.code) {
     case "23505":
       if (msg.includes("media_episode_no_uq"))
-        return { message: "หมายเลขหัวข้อนี้ถูกใช้แล้ว กรุณาเลือกหมายเลขอื่น", status: 409, field: "episode_no" };
+        return { message: tx("หมายเลขหัวข้อนี้ถูกใช้แล้ว กรุณาเลือกหมายเลขอื่น"), status: 409, field: "episode_no" };
       if (msg.includes("media_slug_uq"))
-        return { message: "Slug นี้ถูกใช้แล้ว กรุณาตั้งชื่อใหม่", status: 409, field: "slug" };
-      return { message: "ข้อมูลซ้ำกับรายการที่มีอยู่", status: 409 };
+        return { message: tx("Slug นี้ถูกใช้แล้ว กรุณาตั้งชื่อใหม่"), status: 409, field: "slug" };
+      return { message: tx("ข้อมูลซ้ำกับรายการที่มีอยู่"), status: 409 };
     case "23514":
       if (msg.includes("media_not_draft_needs_video_ck"))
-        return { message: "ต้องมีไฟล์วิดีโออย่างน้อย 1 ไฟล์ก่อนเผยแพร่", status: 400 };
+        return { message: tx("ต้องมีไฟล์วิดีโออย่างน้อย 1 ไฟล์ก่อนเผยแพร่"), status: 400 };
       if (msg.includes("media_publish_window_ck"))
-        return { message: "เวลาหยุดเผยแพร่ต้องอยู่หลังเวลาเริ่มเผยแพร่", status: 400 };
+        return { message: tx("เวลาหยุดเผยแพร่ต้องอยู่หลังเวลาเริ่มเผยแพร่"), status: 400 };
       if (msg.includes("media_not_draft_needs_date_ck"))
-        return { message: "ต้องระบุเวลาเริ่มเผยแพร่", status: 400 };
-      return { message: "ข้อมูลไม่ผ่านเงื่อนไขของระบบ กรุณาตรวจอีกครั้ง", status: 400 };
+        return { message: tx("ต้องระบุเวลาเริ่มเผยแพร่"), status: 400 };
+      return { message: tx("ข้อมูลไม่ผ่านเงื่อนไขของระบบ กรุณาตรวจอีกครั้ง"), status: 400 };
     case "42501":
       // มาจาก trigger (บทบาท editor ในฐานข้อมูล แสดงเป็น Teacher) หรือ RLS
       // ข้อความจากฐานข้อมูลยังเขียนว่า Editor จึงแปลงเป็นข้อความที่โค้ดกำหนดเอง ไม่ส่งต่อตรง ๆ
       if (error?.message?.includes("Editor"))
         return {
-          message: error.message.includes("แก้ไขได้เฉพาะ")
-            ? "บทบาท Teacher แก้ไขได้เฉพาะสื่อที่เป็นฉบับร่าง"
-            : "บทบาท Teacher ไม่มีสิทธิ์เปลี่ยนสถานะ เวลาเผยแพร่ หรือลบสื่อ",
+          message: error.message.includes("แก้ไขได้เฉพาะ") // i18n-ignore: ข้อมูล/ข้อความที่ต้องตรงกับฐานข้อมูล ไม่แปล
+            ? tx("บทบาท Teacher แก้ไขได้เฉพาะสื่อที่เป็นฉบับร่าง")
+            : tx("บทบาท Teacher ไม่มีสิทธิ์เปลี่ยนสถานะ เวลาเผยแพร่ หรือลบสื่อ"),
           status: 403,
         };
-      return { message: "บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้", status: 403 };
+      return { message: tx("บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้"), status: 403 };
     default:
-      return { message: "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง", status: 500 };
+      return { message: tx("บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"), status: 500 };
   }
 }
 
@@ -127,6 +128,6 @@ export function copySlug(slug: string, attempt: number): string {
 
 /** ชื่อเรื่องของสำเนา เติม " (สำเนา)" และตัดส่วนหน้าให้รวมไม่เกิน 150 ตัวอักษร */
 export function copyTitle(title: string): string {
-  const tag = " (สำเนา)";
+  const tag = " (สำเนา)"; // i18n-ignore: ข้อมูล/ข้อความที่ต้องตรงกับฐานข้อมูล ไม่แปล
   return `${title.slice(0, 150 - tag.length)}${tag}`;
 }

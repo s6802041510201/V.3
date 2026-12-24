@@ -8,6 +8,7 @@ import { copySlug, copyTitle, mapDbError } from "@/lib/media-server";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
+import { getTr } from "@/lib/i18n/server";
 type Ctx = { params: Promise<{ id: string }> };
 
 const COPY_FIELDS =
@@ -20,19 +21,20 @@ type Source = {
 } & Record<string, unknown>;
 
 export async function POST(_request: Request, { params }: Ctx) {
+  const tr = await getTr();
   const profile = await getCurrentProfile();
-  if (!profile) return NextResponse.json({ error: "กรุณาเข้าสู่ระบบ" }, { status: 401 });
+  if (!profile) return NextResponse.json({ error: tr("กรุณาเข้าสู่ระบบ") }, { status: 401 });
   if (!can(profile.role, "media.create"))
-    return NextResponse.json({ error: "บัญชีนี้ไม่มีสิทธิ์เพิ่มสื่อ" }, { status: 403 });
+    return NextResponse.json({ error: tr("บัญชีนี้ไม่มีสิทธิ์เพิ่มสื่อ") }, { status: 403 });
 
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success)
-    return NextResponse.json({ error: "รหัสสื่อไม่ถูกต้อง" }, { status: 400 });
+    return NextResponse.json({ error: tr("รหัสสื่อไม่ถูกต้อง") }, { status: 400 });
 
   const supabase = await createClient();
   const { data: src } = await supabase.from("media").select(COPY_FIELDS).eq("id", id).maybeSingle<Source>();
   if (!src || src.deleted_at)
-    return NextResponse.json({ error: "ไม่พบสื่อนี้ (อาจถูกลบไปแล้ว)" }, { status: 404 });
+    return NextResponse.json({ error: tr("ไม่พบสื่อนี้ (อาจถูกลบไปแล้ว)") }, { status: 404 });
 
   const { deleted_at: _drop, ...content } = src;
   void _drop;
@@ -49,7 +51,7 @@ export async function POST(_request: Request, { params }: Ctx) {
       .maybeSingle<{ episode_no: number }>();
     const episode_no = (top?.episode_no ?? 0) + 1;
     if (episode_no > 99)
-      return NextResponse.json({ error: "หมายเลขหัวข้อเต็มแล้ว (สูงสุด 99) ทำสำเนาไม่ได้" }, { status: 400 });
+      return NextResponse.json({ error: tr("หมายเลขหัวข้อเต็มแล้ว (สูงสุด 99) ทำสำเนาไม่ได้") }, { status: 400 });
 
     const row = {
       ...content,
@@ -70,7 +72,7 @@ export async function POST(_request: Request, { params }: Ctx) {
     }
     if (error.code === "23505") continue; // เลขด่านชน -> คำนวณใหม่
     const m = mapDbError(error);
-    return NextResponse.json({ error: m.message }, { status: m.status });
+    return NextResponse.json({ error: tr(m.message) }, { status: m.status });
   }
-  return NextResponse.json({ error: "ทำสำเนาไม่สำเร็จ กรุณาลองใหม่อีกครั้ง" }, { status: 409 });
+  return NextResponse.json({ error: tr("ทำสำเนาไม่สำเร็จ กรุณาลองใหม่อีกครั้ง") }, { status: 409 });
 }

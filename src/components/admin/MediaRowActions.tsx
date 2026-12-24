@@ -5,18 +5,21 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useToast } from "@/components/admin/ToastProvider";
 
+import { useI18n } from "@/lib/i18n/client";
+import { trNow } from "@/lib/i18n/tr";
 async function call(url: string, method: string): Promise<string | null> {
   try {
     const res = await fetch(url, { method });
     if (res.ok) return null;
     const data = await res.json().catch(() => ({}));
-    return data.error ?? "ทำรายการไม่สำเร็จ กรุณาลองใหม่";
+    return data.error ?? trNow("ทำรายการไม่สำเร็จ กรุณาลองใหม่");
   } catch {
-    return "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่";
+    return trNow("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่");
   }
 }
 
 export function DeleteMediaButton({ id, title }: { id: string; title: string }) {
+  const { tr } = useI18n();
   const router = useRouter();
   const { toast } = useToast();
   const [confirming, setConfirming] = useState(false);
@@ -32,7 +35,7 @@ export function DeleteMediaButton({ id, title }: { id: string; title: string }) 
       toast(err, "error");
       return setError(err);
     }
-    toast(`ย้าย "${title}" ไปถังขยะแล้ว`);
+    toast(tr("ย้าย \"{title}\" ไปถังขยะแล้ว", { title }));
     router.push("/admin/media");
     router.refresh();
   }
@@ -44,13 +47,13 @@ export function DeleteMediaButton({ id, title }: { id: string; title: string }) 
         onClick={() => setConfirming(true)}
         className="inline-flex min-h-11 items-center rounded-md border border-red-strong/50 bg-surface px-5 text-base font-semibold text-red-strong transition-colors hover:bg-red/10"
       >
-        ย้ายไปถังขยะ
+        {tr("ย้ายไปถังขยะ")}
       </button>
     );
   }
   return (
     <div className="space-y-3 rounded-lg bg-red/10 p-4 text-sm text-ink">
-      <p>ย้าย &ldquo;{title}&rdquo; ไปถังขยะ? นักศึกษาจะมองไม่เห็นทันที (กู้คืนได้จากหน้าถังขยะ)</p>
+      <p>{tr("ย้าย “{title}” ไปถังขยะ? นักศึกษาจะมองไม่เห็นทันที (กู้คืนได้จากหน้าถังขยะ)", { title })}</p>
       <div className="flex gap-2">
         <button
           type="button"
@@ -58,14 +61,14 @@ export function DeleteMediaButton({ id, title }: { id: string; title: string }) 
           onClick={run}
           className="inline-flex min-h-11 items-center rounded-md bg-red-deep px-4 font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
         >
-          {busy ? "กำลังย้าย..." : "ยืนยัน"}
+          {busy ? tr("กำลังย้าย...") : tr("ยืนยัน")}
         </button>
         <button
           type="button"
           onClick={() => setConfirming(false)}
           className="inline-flex min-h-11 items-center rounded-md border border-line-strong bg-surface px-4 text-navy hover:bg-canvas"
         >
-          ยกเลิก
+          {tr("ยกเลิก")}
         </button>
       </div>
       {error ? <p role="alert" className="text-red-strong">{error}</p> : null}
@@ -74,6 +77,7 @@ export function DeleteMediaButton({ id, title }: { id: string; title: string }) 
 }
 
 export function RestoreMediaButton({ id }: { id: string }) {
+  const { tr } = useI18n();
   const router = useRouter();
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
@@ -88,7 +92,7 @@ export function RestoreMediaButton({ id }: { id: string }) {
       toast(err, "error");
       return setError(err);
     }
-    toast("กู้คืนสื่อแล้ว");
+    toast(tr("กู้คืนสื่อแล้ว"));
     router.refresh();
   }
 
@@ -100,7 +104,7 @@ export function RestoreMediaButton({ id }: { id: string }) {
         onClick={run}
         className="inline-flex min-h-10 items-center rounded-md border border-line-strong bg-surface px-4 text-sm font-medium text-navy transition-colors hover:bg-canvas disabled:opacity-60"
       >
-        {busy ? "กำลังกู้คืน..." : "กู้คืน"}
+        {busy ? tr("กำลังกู้คืน...") : tr("กู้คืน")}
       </button>
       {error ? <p role="alert" className="mt-1 max-w-xs text-xs text-red-strong">{error}</p> : null}
     </div>

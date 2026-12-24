@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { btnAccent, btnPrimary } from "@/components/ui/styles";
 import { GlowBlobs } from "@/components/ui/Decor";
-import { LangQuickToggle, ThemeQuickToggle } from "@/components/student/QuickToggles";
+import DisplayControls from "@/components/ui/DisplayControls";
 import { getDict } from "@/lib/i18n/server";
 import { SITE_NAME } from "@/lib/site";
 
@@ -80,9 +80,8 @@ export default async function RolePickerPage() {
           <p className="wordmark font-heading text-xl text-navy">
             {first} <span className="text-orange-strong">{rest.join(" ")}</span>
           </p>
-          <div className="ml-auto flex gap-2">
-            <LangQuickToggle />
-            <ThemeQuickToggle />
+          <div className="ml-auto">
+            <DisplayControls />
           </div>
         </div>
       </header>

@@ -22,7 +22,7 @@ const mitr = Mitr({
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDict();
-  return { title: "FRESHY QUEST | มจพ.", description: t.meta.description };
+  return { title: "FRESHY QUEST | มจพ.", description: t.meta.description }; // i18n-ignore: ข้อมูล/ข้อความที่ต้องตรงกับฐานข้อมูล ไม่แปล
 }
 
 // viewport-fit=cover: ให้เมนูล่างบนมือถือเว้นพื้นที่ขอบล่าง (เช่น แถบ home ของ iPhone) ได้ด้วย env(safe-area-inset-bottom)

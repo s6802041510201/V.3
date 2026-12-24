@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n/tr";
 // ตัวช่วยแสดงผลและแปลงค่า: วันเวลาไทย (UTC+7, ปี พ.ศ.), นาที:วินาที, ขนาดไฟล์, ป้ายสถานะ
 // ในฐานข้อมูลเก็บเวลาเป็น timestamptz (UTC) แปลงเป็นเวลาไทยที่หน้าจอเท่านั้น
 
@@ -19,6 +20,24 @@ export function formatThaiDateTime(iso: string | null | undefined): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "-";
   return thaiDateTime.format(d);
+}
+
+const enDateTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TZ,
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+/** วันเวลาตามภาษาที่เลือก (เวลาไทยเสมอ): ไทย = "13 พ.ย. 2569 22:00" · อังกฤษ = "13 Nov 2026, 22:00" */
+export function formatDateTime(iso: string | null | undefined, lang: "th" | "en"): string {
+  if (lang === "th") return formatThaiDateTime(iso);
+  if (!iso) return "-";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "-" : enDateTime.format(d);
 }
 
 /** ISO -> ค่าสำหรับ <input type="datetime-local"> เป็นเวลาไทย "YYYY-MM-DDTHH:mm" */
@@ -75,18 +94,18 @@ export function formatFileSize(bytes: number): string {
 export type LiveState = "draft" | "scheduled" | "live" | "expired" | "deleted";
 
 export const LIVE_STATE_LABEL: Record<LiveState, string> = {
-  draft: "ฉบับร่าง",
-  scheduled: "ตั้งเวลาไว้",
-  live: "เผยแพร่อยู่",
-  expired: "หมดอายุ",
-  deleted: "ถูกลบ",
+  draft: tx("ฉบับร่าง"),
+  scheduled: tx("ตั้งเวลาไว้"),
+  live: tx("เผยแพร่อยู่"),
+  expired: tx("หมดอายุ"),
+  deleted: tx("ถูกลบ"),
 };
 
 export const LIVE_STATE_CLASS: Record<LiveState, string> = {
-  draft: "bg-tint text-muted",
+  draft: "bg-amber/25 text-amber-strong",
   scheduled: "bg-peri/20 text-navy",
   live: "bg-teal/15 text-teal-strong",
-  expired: "bg-orange/15 text-orange-strong",
+  expired: "bg-muted/15 text-muted",
   deleted: "bg-red/15 text-red-strong",
 };
 

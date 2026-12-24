@@ -168,7 +168,7 @@ export const mediaInputSchema = z.object({
 export type MediaInput = z.infer<typeof mediaInputSchema>;
 
 /** รวมข้อความผิดพลาดแรก ๆ ของ Zod เป็นภาษาไทยอ่านง่าย */
-export function firstIssues(error: z.ZodError, limit = 3): string {
-  const msgs = [...new Set(error.issues.map((i) => i.message))];
+export function firstIssues(error: z.ZodError, limit = 3, translate: (message: string) => string = (m) => m): string {
+  const msgs = [...new Set(error.issues.map((i) => translate(i.message)))];
   return msgs.slice(0, limit).join(" / ");
 }

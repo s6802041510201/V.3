@@ -13,9 +13,11 @@ import type { QuestDetail, QuestSummary } from "@/lib/quest-types";
 function Block({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className={`${cardClass} min-w-0 p-6 md:p-7`}>
-      <h2 id={id} className="section-title text-xl">
-        {title}
-      </h2>
+      <div className="card-head -mx-6 -mt-6 px-6 py-4 md:-mx-7 md:-mt-7 md:px-7">
+        <h2 id={id} className="section-title text-xl">
+          {title}
+        </h2>
+      </div>
       <div className="mt-5">{children}</div>
     </section>
   );

@@ -1,3 +1,4 @@
+import { trNow, tx } from "@/lib/i18n/tr";
 // ตัวช่วยที่เก็บไฟล์ (Supabase Storage บัคเก็ต "media") สำหรับ F03
 // - ตรวจชนิด/ขนาดไฟล์ในเบราว์เซอร์ก่อนอัปโหลด พร้อมข้อความภาษาไทย
 // - ตั้งชื่อไฟล์ตามแบบแผนและเพิ่มเลขเวอร์ชันทุกครั้ง (กัน CDN แคชไฟล์เก่า และไม่เขียนทับไฟล์เดิม)
@@ -23,7 +24,7 @@ type SlotConfig = {
 
 export const SLOTS: Record<SlotKind, SlotConfig> = {
   video169: {
-    label: "วิดีโอ 16:9 (แนวนอน)",
+    label: tx("วิดีโอ 16:9 (แนวนอน)"),
     folder: "videos",
     suffix: "169",
     extensions: ["mp4"],
@@ -32,7 +33,7 @@ export const SLOTS: Record<SlotKind, SlotConfig> = {
     isVideo: true,
   },
   video916: {
-    label: "วิดีโอ 9:16 (แนวตั้ง)",
+    label: tx("วิดีโอ 9:16 (แนวตั้ง)"),
     folder: "videos",
     suffix: "916",
     extensions: ["mp4"],
@@ -41,7 +42,7 @@ export const SLOTS: Record<SlotKind, SlotConfig> = {
     isVideo: true,
   },
   subtitle: {
-    label: "ไฟล์ซับ (.vtt)",
+    label: tx("ไฟล์ซับ (.vtt)"),
     folder: "subtitles",
     suffix: "sub",
     extensions: ["vtt"],
@@ -50,7 +51,7 @@ export const SLOTS: Record<SlotKind, SlotConfig> = {
     isVideo: false,
   },
   cover: {
-    label: "ภาพปก",
+    label: tx("ภาพปก"),
     folder: "covers",
     suffix: "cover",
     extensions: ["jpg", "jpeg", "png", "webp"],
@@ -75,20 +76,20 @@ export function validateFile(kind: SlotKind, file: { name: string; size: number;
   const ext = fileExtension(file.name);
 
   if (!slot.extensions.includes(ext)) {
-    return `ช่องนี้รับเฉพาะไฟล์ .${slot.extensions.join(" / .")} แต่ไฟล์ที่เลือกคือ ${ext ? "." + ext : "ไม่ทราบชนิด"}`;
+    return trNow("ช่องนี้รับเฉพาะไฟล์ .{v1} แต่ไฟล์ที่เลือกคือ {v2}", { v1: slot.extensions.join(" / ."), v2: ext ? "." + ext : trNow("ไม่ทราบชนิด") });
   }
   // บางเครื่องไม่ส่งชนิดไฟล์ (ว่าง) จึงยอมรับค่าว่าง แต่ถ้ามีและเป็นชนิดอื่นที่ชัดเจนให้ปฏิเสธ
   if (slot.isVideo && file.type && file.type !== "video/mp4") {
-    return "ไฟล์วิดีโอต้องเป็น MP4 (H.264) เท่านั้น";
+    return trNow("ไฟล์วิดีโอต้องเป็น MP4 (H.264) เท่านั้น");
   }
   if (file.size === 0) {
-    return "ไฟล์นี้ว่างเปล่า (0 ไบต์) กรุณาเลือกไฟล์ใหม่";
+    return trNow("ไฟล์นี้ว่างเปล่า (0 ไบต์) กรุณาเลือกไฟล์ใหม่");
   }
   if (file.size > MAX_UPLOAD_BYTES) {
     const tip = slot.isVideo
-      ? "กรุณาบีบไฟล์เป็น 720p ก่อนอัปโหลด (เช่นด้วย HandBrake ตั้ง Constant Quality ราว RF 26–28 หรือบิตเรตประมาณ 1,000 kbps) ไฟล์ 5 นาทีควรได้ประมาณ 41 MB"
-      : "กรุณาลดขนาดหรือความละเอียดของไฟล์ก่อนอัปโหลด";
-    return `ไฟล์นี้ ${formatMB(file.size)} ใหญ่เกิน 50 MB ที่ระบบรับได้ ${tip}`;
+      ? trNow("กรุณาบีบไฟล์เป็น 720p ก่อนอัปโหลด (เช่นด้วย HandBrake ตั้ง Constant Quality ราว RF 26–28 หรือบิตเรตประมาณ 1,000 kbps) ไฟล์ 5 นาทีควรได้ประมาณ 41 MB")
+      : trNow("กรุณาลดขนาดหรือความละเอียดของไฟล์ก่อนอัปโหลด");
+    return trNow("ไฟล์นี้ {v1} ใหญ่เกิน 50 MB ที่ระบบรับได้ {tip}", { v1: formatMB(file.size), tip });
   }
   return null;
 }
@@ -143,16 +144,16 @@ function describeUploadError(status: number, body: string): string {
     /* ไม่ใช่ JSON */
   }
   if (status === 409 || /already exists/i.test(message))
-    return "มีไฟล์ชื่อนี้อยู่แล้ว กรุณากดอัปโหลดอีกครั้ง (ระบบจะตั้งชื่อใหม่ให้)";
+    return trNow("มีไฟล์ชื่อนี้อยู่แล้ว กรุณากดอัปโหลดอีกครั้ง (ระบบจะตั้งชื่อใหม่ให้)");
   if (status === 401 || status === 403 || /row-level security|not authorized|jwt/i.test(message))
-    return "ไม่มีสิทธิ์อัปโหลด หรือเซสชันหมดอายุ กรุณาออกจากระบบแล้วเข้าสู่ระบบใหม่";
+    return trNow("ไม่มีสิทธิ์อัปโหลด หรือเซสชันหมดอายุ กรุณาออกจากระบบแล้วเข้าสู่ระบบใหม่");
   if (status === 413 || /too large|maximum allowed size/i.test(message))
-    return "ไฟล์ใหญ่เกิน 50 MB ที่ระบบรับได้";
+    return trNow("ไฟล์ใหญ่เกิน 50 MB ที่ระบบรับได้");
   if (/mime type|not supported|invalid mime/i.test(message))
-    return "ชนิดไฟล์นี้ระบบไม่รองรับ";
+    return trNow("ชนิดไฟล์นี้ระบบไม่รองรับ");
   if (status === 404 || /bucket not found/i.test(message))
-    return 'ไม่พบที่เก็บไฟล์ "media" ใน Supabase ตรวจว่ารัน schema.sql ครบแล้ว';
-  return "อัปโหลดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+    return trNow("ไม่พบที่เก็บไฟล์ \"media\" ใน Supabase ตรวจว่ารัน schema.sql ครบแล้ว");
+  return trNow("อัปโหลดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
 }
 
 /**
@@ -190,14 +191,14 @@ export function uploadToStorage(opts: {
         onProgress?.(1);
         resolve();
       } else if (isStorageConflict(xhr.status, xhr.responseText)) {
-        reject(new StorageConflictError("มีไฟล์ชื่อนี้อยู่แล้ว"));
+        reject(new StorageConflictError(trNow("มีไฟล์ชื่อนี้อยู่แล้ว")));
       } else {
         reject(new Error(describeUploadError(xhr.status, xhr.responseText)));
       }
     };
     xhr.onerror = () =>
-      reject(new Error("เชื่อมต่อที่เก็บไฟล์ไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่"));
-    xhr.onabort = () => reject(new Error("ยกเลิกการอัปโหลดแล้ว"));
+      reject(new Error(trNow("เชื่อมต่อที่เก็บไฟล์ไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่")));
+    xhr.onabort = () => reject(new Error(trNow("ยกเลิกการอัปโหลดแล้ว")));
     signal?.addEventListener("abort", () => xhr.abort());
 
     // รูปแบบเดียวกับที่ supabase-js ส่ง: multipart + ตั้ง Content-Type เอง (.vtt มักได้ชนิดว่าง)
@@ -246,9 +247,9 @@ export function readVideoMeta(file: File, timeoutMs = 8000): Promise<VideoMeta |
 /** ตรวจว่าวิดีโออยู่ถูกช่อง (แนวนอนใน 16:9 / แนวตั้งใน 9:16) คืนข้อความผิดพลาดหรือ null */
 export function checkOrientation(kind: SlotKind, meta: VideoMeta): string | null {
   if (kind === "video169" && meta.height > meta.width)
-    return `ไฟล์นี้เป็นวิดีโอแนวตั้ง (${meta.width}×${meta.height}) แต่ช่องนี้สำหรับ 16:9 แนวนอน ตรวจว่าเลือกไฟล์ถูกช่องหรือไม่`;
+    return trNow("ไฟล์นี้เป็นวิดีโอแนวตั้ง ({width}×{height}) แต่ช่องนี้สำหรับ 16:9 แนวนอน ตรวจว่าเลือกไฟล์ถูกช่องหรือไม่", { width: meta.width, height: meta.height });
   if (kind === "video916" && meta.width > meta.height)
-    return `ไฟล์นี้เป็นวิดีโอแนวนอน (${meta.width}×${meta.height}) แต่ช่องนี้สำหรับ 9:16 แนวตั้ง ตรวจว่าเลือกไฟล์ถูกช่องหรือไม่`;
+    return trNow("ไฟล์นี้เป็นวิดีโอแนวนอน ({width}×{height}) แต่ช่องนี้สำหรับ 9:16 แนวตั้ง ตรวจว่าเลือกไฟล์ถูกช่องหรือไม่", { width: meta.width, height: meta.height });
   return null;
 }
 
@@ -256,6 +257,6 @@ export function checkOrientation(kind: SlotKind, meta: VideoMeta): string | null
 export function resolutionWarning(meta: VideoMeta): string | null {
   const longSide = Math.max(meta.width, meta.height);
   return longSide > 1280
-    ? `ความละเอียด ${meta.width}×${meta.height} สูงกว่า 720p ไฟล์อาจใหญ่ และกินพื้นที่รวม 1 GB ของแพ็กเกจฟรีเร็ว แนะนำบีบเป็น 720p ก่อน`
+    ? trNow("ความละเอียด {width}×{height} สูงกว่า 720p ไฟล์อาจใหญ่ และกินพื้นที่รวม 1 GB ของแพ็กเกจฟรีเร็ว แนะนำบีบเป็น 720p ก่อน", { width: meta.width, height: meta.height })
     : null;
 }

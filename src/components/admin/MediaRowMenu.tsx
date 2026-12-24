@@ -9,6 +9,8 @@ import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { useToast } from "@/components/admin/ToastProvider";
 import type { LiveState } from "@/lib/format";
 
+import { useI18n } from "@/lib/i18n/client";
+import { trNow } from "@/lib/i18n/tr";
 type Props = {
   id: string;
   title: string;
@@ -29,14 +31,15 @@ async function post(url: string, method: string, body?: unknown): Promise<{ erro
       body: body ? JSON.stringify(body) : undefined,
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) return { error: (data as { error?: string }).error ?? "ทำรายการไม่สำเร็จ กรุณาลองใหม่" };
+    if (!res.ok) return { error: (data as { error?: string }).error ?? trNow("ทำรายการไม่สำเร็จ กรุณาลองใหม่") };
     return { data };
   } catch {
-    return { error: "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่" };
+    return { error: trNow("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่") };
   }
 }
 
 export default function MediaRowMenu({ id, title, liveState, canEdit, canPublish, canCreate, canDelete }: Props) {
+  const { tr } = useI18n();
   const router = useRouter();
   const { toast } = useToast();
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -97,7 +100,7 @@ export default function MediaRowMenu({ id, title, liveState, canEdit, canPublish
     setOpen(false);
     const r = await post(`/api/admin/media/${id}/duplicate`, "POST");
     if (r.error) return toast(r.error, "error");
-    toast("ทำสำเนาเป็นฉบับร่างแล้ว กำลังเปิดหน้าแก้ไขสำเนา");
+    toast(tr("ทำสำเนาเป็นฉบับร่างแล้ว กำลังเปิดหน้าแก้ไขสำเนา"));
     router.push(`/admin/media/${String(r.data?.id)}`);
     router.refresh();
   }
@@ -118,10 +121,10 @@ export default function MediaRowMenu({ id, title, liveState, canEdit, canPublish
     }
     toast(
       pending === "delete"
-        ? `ย้าย "${title}" ไปถังขยะแล้ว`
+        ? tr("ย้าย \"{title}\" ไปถังขยะแล้ว", { title })
         : pending === "publish"
-          ? `เผยแพร่ "${title}" แล้ว นักศึกษาเห็นทันที`
-          : `ยกเลิกเผยแพร่ "${title}" แล้ว กลับเป็นฉบับร่าง`,
+          ? tr("เผยแพร่ \"{title}\" แล้ว นักศึกษาเห็นทันที", { title })
+          : tr("ยกเลิกเผยแพร่ \"{title}\" แล้ว กลับเป็นฉบับร่าง", { title }),
     );
     setPending(null);
     router.refresh();
@@ -136,13 +139,13 @@ export default function MediaRowMenu({ id, title, liveState, canEdit, canPublish
         href={`/admin/media/${id}`}
         className="inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-navy underline-offset-4 hover:bg-canvas hover:underline"
       >
-        {canEdit ? "แก้ไข" : "ดู"}
+        {canEdit ? tr("แก้ไข") : tr("ดู")}
       </Link>
       <Link
         href={`/admin/media/${id}/preview`}
         className="inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-navy underline-offset-4 hover:bg-canvas hover:underline"
       >
-        ตัวอย่าง
+        {tr("ตัวอย่าง")}
       </Link>
       {hasItems ? (
         <>
@@ -151,7 +154,7 @@ export default function MediaRowMenu({ id, title, liveState, canEdit, canPublish
             type="button"
             aria-haspopup="menu"
             aria-expanded={open}
-            aria-label={`เมนูเพิ่มเติมของ ${title}`}
+            aria-label={tr("เมนูเพิ่มเติมของ {title}", { title })}
             onClick={toggle}
             className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md text-lg leading-none text-navy hover:bg-canvas"
           >
@@ -175,7 +178,7 @@ export default function MediaRowMenu({ id, title, liveState, canEdit, canPublish
                     setPending("publish");
                   }}
                 >
-                  เผยแพร่ทันที
+                  {tr("เผยแพร่ทันที")}
                 </button>
               ) : null}
               {canUnpublish ? (
@@ -188,12 +191,12 @@ export default function MediaRowMenu({ id, title, liveState, canEdit, canPublish
                     setPending("unpublish");
                   }}
                 >
-                  ยกเลิกเผยแพร่ (กลับเป็นร่าง)
+                  {tr("ยกเลิกเผยแพร่ (กลับเป็นร่าง)")}
                 </button>
               ) : null}
               {canCreate ? (
                 <button type="button" role="menuitem" className={itemClass} onClick={duplicate}>
-                  ทำสำเนาเป็นฉบับร่าง
+                  {tr("ทำสำเนาเป็นฉบับร่าง")}
                 </button>
               ) : null}
               {canDelete ? (
@@ -206,7 +209,7 @@ export default function MediaRowMenu({ id, title, liveState, canEdit, canPublish
                     setPending("delete");
                   }}
                 >
-                  ย้ายไปถังขยะ
+                  {tr("ย้ายไปถังขยะ")}
                 </button>
               ) : null}
             </div>
@@ -217,16 +220,16 @@ export default function MediaRowMenu({ id, title, liveState, canEdit, canPublish
       <ConfirmDialog
         open={pending !== null}
         title={
-          pending === "delete" ? "ย้ายไปถังขยะ?" : pending === "publish" ? "เผยแพร่ทันที?" : "ยกเลิกเผยแพร่?"
+          pending === "delete" ? tr("ย้ายไปถังขยะ?") : pending === "publish" ? tr("เผยแพร่ทันที?") : tr("ยกเลิกเผยแพร่?")
         }
         message={
           pending === "delete"
-            ? `ย้าย "${title}" ไปถังขยะ นักศึกษาจะมองไม่เห็นทันที (กู้คืนได้จากหน้าถังขยะ)`
+            ? tr("ย้าย \"{title}\" ไปถังขยะ นักศึกษาจะมองไม่เห็นทันที (กู้คืนได้จากหน้าถังขยะ)", { title })
             : pending === "publish"
-              ? `"${title}" จะขึ้นหน้าเว็บให้นักศึกษาเห็นทันที`
-              : `"${title}" จะกลับเป็นฉบับร่าง นักศึกษาจะมองไม่เห็นทันที (ข้อมูลและไฟล์ยังอยู่ครบ)`
+              ? tr("\"{title}\" จะขึ้นหน้าเว็บให้นักศึกษาเห็นทันที", { title })
+              : tr("\"{title}\" จะกลับเป็นฉบับร่าง นักศึกษาจะมองไม่เห็นทันที (ข้อมูลและไฟล์ยังอยู่ครบ)", { title })
         }
-        confirmLabel={pending === "delete" ? "ย้ายไปถังขยะ" : pending === "publish" ? "เผยแพร่" : "ยกเลิกเผยแพร่"}
+        confirmLabel={pending === "delete" ? tr("ย้ายไปถังขยะ") : pending === "publish" ? tr("เผยแพร่") : tr("ยกเลิกเผยแพร่")}
         danger={pending !== "publish"}
         busy={busy}
         onConfirm={runPending}
