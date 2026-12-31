@@ -18,6 +18,7 @@ import {
   STATE_FILTERS,
   totalPages,
 } from "@/lib/media-list";
+import { purgeExpired } from "@/lib/clips-admin";
 import { fetchMediaList, fetchMediaSummary } from "@/lib/media-list-server";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -25,7 +26,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getLang, getTr } from "@/lib/i18n/server";
 export async function generateMetadata() {
   const tr = await getTr();
-  return { title: tr("คลังสื่อ | FRESHY QUEST") };
+  return { title: tr("คลังสื่อ | รอบรู้ มจพ.") };
 }
 
 const BASE = "/admin/media";
@@ -40,6 +41,7 @@ export default async function MediaListPage({
   const profile = await requirePermission("media.view");
   const params = parseListParams(await searchParams);
   const supabase = await createClient();
+  if (can(profile.role, "media.delete")) await purgeExpired(supabase);
 
   const [list, summary] = await Promise.all([fetchMediaList(supabase, params), fetchMediaSummary(supabase)]);
   const pages = totalPages(list.total);
@@ -62,22 +64,9 @@ export default async function MediaListPage({
   return (
     <div className="space-y-5">
       <AdminPageHeader
+        icon="library"
         title={tr("คลังสื่อ")}
         description={tr("ค้นหา กรอง และจัดการสื่อทุกหัวข้อที่นี่ กดที่ชื่อเรื่องหรือเมนูท้ายแถวเพื่อแก้ไข")}
-        actions={
-          <>
-            {can(profile.role, "media.delete") ? (
-              <Link href="/admin/media/trash" className={btnSecondary}>
-                {tr("ถังขยะ")}
-              </Link>
-            ) : null}
-            {can(profile.role, "media.create") ? (
-              <Link href="/admin/media/new" className={btnPrimary}>
-                {tr("+ เพิ่มสื่อ")}
-              </Link>
-            ) : null}
-          </>
-        }
       />
 
       {error ? (
@@ -185,7 +174,7 @@ export default async function MediaListPage({
                   <Link href={`/admin/media/${m.id}`} className="font-medium text-navy underline-offset-4 hover:underline">
                     {m.title}
                   </Link>
-                  <span className="block text-xs text-muted">/quest/{m.slug}</span>
+                  <span className="block text-xs text-muted">/topic/{m.slug}</span>
                 </td>
                 <td className="hidden px-5 py-4 text-muted sm:table-cell">{m.category || "-"}</td>
                 <td className="px-5 py-4">
@@ -223,7 +212,7 @@ export default async function MediaListPage({
                       </Link>
                     </>
                   ) : (
-                    <>{tr("ยังไม่มีสื่อ กด “+ เพิ่มสื่อ” เพื่อเริ่มต้น")}</>
+                    <>{tr("ยังไม่มีสื่อ ไปที่เมนู “เพิ่มสื่อ” เพื่อเริ่มต้น")}</>
                   )}
                 </td>
               </tr>

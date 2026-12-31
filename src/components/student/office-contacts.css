@@ -1,0 +1,29 @@
+/* ช่องทางติดต่อหน่วยงาน ในหน้า ค้นหา / FAQ · กรอบเดียวกับรายการคำถาม (faq-page.css) */
+.offices { margin-top: 3rem; }
+.offices .faq-group-title svg, .office-topic svg { color: var(--tone); }
+.office-table { display: block; overflow: hidden; border: 1.5px solid var(--color-line); border-radius: 1rem; background: var(--color-surface); box-shadow: 0 1px 3px rgb(15 23 56 / 0.08); }
+.office-table a { font-weight: 600; color: var(--color-navy); text-decoration: underline; text-underline-offset: 3px; }
+.office-table a:hover { color: var(--color-orange-strong); }
+.office-topic { display: flex; align-items: center; gap: 0.65rem; font-weight: 600; color: var(--color-navy); text-align: left; }
+html[data-contrast="high"] .office-table { border-color: var(--color-edge); }
+
+/* มือถือ: ทีละเรื่อง ข้อมูลเรียงลงมาตรงแนวเดียวกัน */
+@media (max-width: 47.99rem) {
+  .office-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .office-table tbody, .office-table tr, .office-table tbody th, .office-table td { display: block; }
+  .office-table tr { padding: 0.95rem 1.05rem; }
+  .office-table tr + tr { border-top: 1px solid var(--color-line); }
+  .office-table tbody th { text-align: left; }
+  .office-table td { padding-left: calc(22px + 0.65rem); }
+  .office-table td a { display: inline-flex; align-items: center; min-height: 2.75rem; gap: 0.35rem; }
+  .office-table .office-none { display: none; }
+}
+@media (min-width: 48rem) {
+  .office-table { display: table; width: 100%; border-collapse: separate; border-spacing: 0; }
+  .office-table th, .office-table td { padding: 0.85rem 1.1rem; text-align: left; vertical-align: middle; }
+  .office-table thead th { background: color-mix(in srgb, var(--tone) 9%, var(--color-surface)); font-size: 0.925rem; font-weight: 600; color: var(--color-navy); }
+  .office-table tbody :is(th, td) { border-top: 1px solid var(--color-line); }
+  .office-table td a { white-space: nowrap; }
+  .office-none { color: var(--color-muted); }
+  .office-repeat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

@@ -1,4 +1,4 @@
-// สลับภาษาด้วยลิงก์ธรรมดา: /lang?to=en&next=/quests -> ตั้ง cookie ภาษา แล้วกลับไปหน้าเดิม
+// สลับภาษาด้วยลิงก์ธรรมดา: /lang?to=en&next=/topics -> ตั้ง cookie ภาษา แล้วกลับไปหน้าเดิม
 // ทำเป็น route (ไม่ใช่ปุ่ม JavaScript) เพื่อให้ปุ่มภาษาทำงานได้เสมอ แม้ JavaScript ในหน้ายังโหลดไม่เสร็จหรือถูกบล็อก
 import { NextResponse, type NextRequest } from "next/server";
 import { LANG_COOKIE, parseLang } from "@/lib/i18n/lang";

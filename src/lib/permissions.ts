@@ -9,7 +9,7 @@ export type RoleName = "admin" | "editor";
 export type Permission =
   | "media.view"
   | "media.create"
-  | "media.edit" // Editor แก้ได้เฉพาะสื่อที่เป็นฉบับร่าง (บังคับที่ฐานข้อมูล)
+  | "media.edit" // รวมแก้คลิปของหัวข้อ Editor แก้ได้เฉพาะสื่อที่เป็นฉบับร่าง (บังคับที่ฐานข้อมูล)
   | "media.publish" // เผยแพร่ / ตั้งเวลา / ยกเลิกเผยแพร่
   | "media.delete" // ลบ (soft delete) และกู้คืน
   | "files.upload"
@@ -19,7 +19,6 @@ export type Permission =
   | "faqs.publish"
   | "faqs.delete"
   | "users.manage"
-  | "animation.manage" // แก้โค้ดแอนิเมชันในหน้า /admin/animation และส่งออกเป็น MP4 (เฉพาะ Admin)
   | "stats.view"
   | "audit.view";
 
@@ -36,7 +35,6 @@ const ALL: Permission[] = [
   "faqs.publish",
   "faqs.delete",
   "users.manage",
-  "animation.manage",
   "stats.view",
   "audit.view",
 ];

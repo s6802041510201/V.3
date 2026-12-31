@@ -1,5 +1,5 @@
 // ตัวตรวจรูปแบบข้อมูลสื่อ (Zod) ใช้ร่วมกันทั้งฟอร์มและ API
-// รูปแบบ jsonb ตรงกับคอมเมนต์ใน supabase/schema.sql (media.chapters / checklist / quiz / sources / contacts)
+// รูปแบบ jsonb ตรงกับคอมเมนต์ใน supabase/schema.sql (media.chapters / sources / contacts)
 import { z } from "zod";
 
 const text = (label: string, max: number) =>
@@ -54,11 +54,6 @@ export const chapterSchema = z.object({
   title: text("บท: ชื่อบท", 100),
 });
 
-export const checklistItemSchema = z.object({
-  id: z.string().trim().min(1).max(40),
-  text: text("เช็กลิสต์: ข้อความ", 200),
-});
-
 export const sourceSchema = z.object({
   label: text("แหล่งข้อมูล: ชื่อ", 100),
   url: httpUrl("แหล่งข้อมูล: ลิงก์"),
@@ -88,26 +83,6 @@ export const contactSchema = z.object({
       }
     }, "ช่องทางติดต่อ: ลิงก์ต้องขึ้นต้นด้วย http:// หรือ https://"),
 });
-
-export const quizQuestionSchema = z
-  .object({
-    id: z.string().trim().min(1).max(40),
-    question: text("แบบฝึก: คำถาม", 300),
-    choices: z
-      .array(
-        z.object({
-          id: z.string().trim().min(1).max(10),
-          text: text("แบบฝึก: ตัวเลือก", 200),
-        }),
-      )
-      .min(3, "แบบฝึก: ต้องมีตัวเลือก 3–4 ข้อ")
-      .max(4, "แบบฝึก: ต้องมีตัวเลือก 3–4 ข้อ"),
-    answer: z.string().trim().min(1, "แบบฝึก: เลือกข้อที่ถูก"),
-    explanation: optionalText("แบบฝึก: คำอธิบาย", 500),
-  })
-  .refine((q) => q.choices.some((c) => c.id === q.answer), {
-    message: "แบบฝึก: ข้อที่ถูกต้องไม่อยู่ในตัวเลือก",
-  });
 
 // ---- ตัวสื่อทั้งหมด ----
 
@@ -145,6 +120,8 @@ export const mediaInputSchema = z.object({
   video_169_path: storagePath("วิดีโอ 16:9"),
   video_916_path: storagePath("วิดีโอ 9:16"),
   subtitle_path: storagePath("ไฟล์ซับ"),
+  /** คลิปที่แก้ได้ (undefined = ฐานข้อมูลยังไม่รองรับ) */
+  clip_id: z.string().uuid().nullish(),
   cover_path: storagePath("ภาพปก"),
   duration_sec: z
     .number()
@@ -154,8 +131,6 @@ export const mediaInputSchema = z.object({
     .transform((v) => v ?? null),
 
   chapters: z.array(chapterSchema).max(30, "บท: มากเกิน 30 รายการ").default([]),
-  checklist: z.array(checklistItemSchema).max(30, "เช็กลิสต์: มากเกิน 30 รายการ").default([]),
-  quiz: z.array(quizQuestionSchema).max(3, "แบบฝึก: ไม่เกิน 3 ข้อ").default([]),
   sources: z.array(sourceSchema).max(20, "แหล่งข้อมูล: มากเกิน 20 รายการ").default([]),
   contacts: z.array(contactSchema).max(20, "ช่องทางติดต่อ: มากเกิน 20 รายการ").default([]),
 

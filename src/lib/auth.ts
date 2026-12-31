@@ -7,6 +7,8 @@ export type CurrentProfile = {
   id: string;
   email: string;
   name: string;
+  /** ใช้รหัสผ่านชั่วคราวที่ Admin ออกให้ ต้องตั้งรหัสผ่านเองก่อน */
+  mustChangePassword: boolean;
   role: RoleName; // บทบาทที่ใช้งานได้จริง (ผ่านการตรวจ status และ is_enabled แล้ว)
 };
 
@@ -42,13 +44,14 @@ export async function getCurrentProfile(): Promise<CurrentProfile | null> {
   if (!data || data.status !== "active") return null;
   if (!data.roles || !data.roles.is_enabled) return null;
 
-  return { id: data.id, email: data.email, name: data.name, role: data.roles.name };
+  return { id: data.id, email: data.email, name: data.name, role: data.roles.name, mustChangePassword: user.app_metadata?.must_change_password === true };
 }
 
 /** ใช้ใน Server Component: ไม่ผ่าน -> ส่งกลับหน้าล็อกอิน */
 export async function requireProfile(): Promise<CurrentProfile> {
   const profile = await getCurrentProfile();
   if (!profile) redirect("/admin/login");
+  if (profile.mustChangePassword) redirect("/admin/reset-password?first=1");
   return profile;
 }
 

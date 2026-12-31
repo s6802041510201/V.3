@@ -25,6 +25,8 @@ export function buildMediaRow(
   input: MediaInput,
   role: RoleName,
   existing: ExistingMedia | null,
+  /** หัวข้อมีคลิปที่บันทึกแล้ว (พร้อมให้นักศึกษาดู) */
+  clipReady = false,
   now: Date = new Date(),
 ): { row: Record<string, unknown> } | { error: string } {
   const content = {
@@ -39,10 +41,10 @@ export function buildMediaRow(
     cover_path: input.cover_path,
     duration_sec: input.duration_sec,
     chapters: input.chapters,
-    checklist: input.checklist,
-    quiz: input.quiz,
     sources: input.sources,
     contacts: input.contacts,
+    // ไม่ส่งช่องนี้ถ้าฟอร์มไม่ได้ส่งมา (ฐานข้อมูลที่ยังไม่ได้รัน clips.sql ไม่มีคอลัมน์นี้)
+    ...(input.clip_id === undefined ? {} : { clip_id: input.clip_id }),
   };
 
   if (role !== "admin") {
@@ -69,10 +71,11 @@ export function buildMediaRow(
   }
 
   if (status !== "draft") {
-    if (!input.video_169_path && !input.video_916_path) {
+    if (!input.video_169_path && !input.video_916_path && !clipReady) {
       return {
-        error:
-          tx("ต้องมีไฟล์วิดีโออย่างน้อย 1 ไฟล์ก่อนเผยแพร่ (ตอนนี้กรอกชื่อไฟล์เองได้ หรือรอปุ่มอัปโหลดในขั้น F03)"),
+        error: input.clip_id
+          ? tx("คลิปนี้ยังไม่เคยบันทึก เลือก “ฉบับร่าง” ก่อน แล้วกดแก้ไขคลิปและบันทึกคลิปหนึ่งครั้ง จึงจะเผยแพร่ได้")
+          : tx("ต้องมีคลิปหรือวิดีโอก่อนเผยแพร่"),
       };
     }
   }
@@ -94,10 +97,11 @@ export function mapDbError(error: SupabaseLikeError): { message: string; status:
         return { message: tx("หมายเลขหัวข้อนี้ถูกใช้แล้ว กรุณาเลือกหมายเลขอื่น"), status: 409, field: "episode_no" };
       if (msg.includes("media_slug_uq"))
         return { message: tx("Slug นี้ถูกใช้แล้ว กรุณาตั้งชื่อใหม่"), status: 409, field: "slug" };
+      if (msg.includes("media_clip_id_uq")) return { message: tx("คลิปนี้อยู่ในหัวข้ออื่นแล้ว"), status: 409 };
       return { message: tx("ข้อมูลซ้ำกับรายการที่มีอยู่"), status: 409 };
     case "23514":
       if (msg.includes("media_not_draft_needs_video_ck"))
-        return { message: tx("ต้องมีไฟล์วิดีโออย่างน้อย 1 ไฟล์ก่อนเผยแพร่"), status: 400 };
+        return { message: tx("ต้องมีคลิปหรือวิดีโอก่อนเผยแพร่"), status: 400 };
       if (msg.includes("media_publish_window_ck"))
         return { message: tx("เวลาหยุดเผยแพร่ต้องอยู่หลังเวลาเริ่มเผยแพร่"), status: 400 };
       if (msg.includes("media_not_draft_needs_date_ck"))

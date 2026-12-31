@@ -1,12 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { use, useState } from "react";
 import { AuthCard, buttonClass, inputClass } from "@/components/admin/AuthCard";
 import { useI18n } from "@/lib/i18n/client";
 
 // หน้านี้เปิดได้เมื่อมีเซสชันจากลิงก์ในอีเมล (ผ่าน /auth/callback) ถ้าไม่มี proxy.ts จะส่งไปหน้าล็อกอิน
-export default function ResetPasswordPage() {
+export default function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ first?: string }> }) {
+  const first = use(searchParams).first === "1"; // เข้าครั้งแรกด้วยรหัสผ่านชั่วคราว
   const router = useRouter();
   const { t } = useI18n();
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +44,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <AuthCard title={t.auth.resetTitle} subtitle={t.auth.resetSub}>
+    <AuthCard title={t.auth.resetTitle} subtitle={first ? t.auth.firstSub : t.auth.resetSub}>
       <form onSubmit={onSubmit} className="space-y-5" noValidate>
         <div>
           <label htmlFor="password" className="mb-1.5 block text-sm font-semibold">

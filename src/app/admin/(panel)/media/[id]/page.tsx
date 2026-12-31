@@ -3,15 +3,16 @@ import { notFound } from "next/navigation";
 import MediaForm, { type MediaFormInitial } from "@/components/admin/MediaForm";
 import AdminPageHeader from "@/components/admin/PageHeader";
 import { DeleteMediaButton } from "@/components/admin/MediaRowActions";
-import { btnSecondary } from "@/components/ui/styles";
+import { btnAccent, btnSecondary } from "@/components/ui/styles";
 import { requirePermission } from "@/lib/auth";
+import { getClip, getUnusedClips } from "@/lib/clips-admin";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
 import { getTr } from "@/lib/i18n/server";
 export async function generateMetadata() {
   const tr = await getTr();
-  return { title: tr("แก้ไขสื่อ | FRESHY QUEST") };
+  return { title: tr("แก้ไขสื่อ | รอบรู้ มจพ.") };
 }
 
 type Row = MediaFormInitial & { id: string; deleted_at: string | null };
@@ -28,6 +29,7 @@ export default async function EditMediaPage({ params }: { params: Promise<{ id: 
   const { data: media } = await supabase.from("media").select("*").eq("id", id).maybeSingle<Row>();
   if (!media || media.deleted_at) notFound();
 
+  const [clip, unused] = await Promise.all([getClip(supabase, media.clip_id), getUnusedClips(supabase)]);
   const canEdit = can(profile.role, "media.edit");
   // Editor แก้ได้เฉพาะฉบับร่าง (ฐานข้อมูลและ API บังคับซ้ำ)
   const lockedForEditor = profile.role === "editor" && media.status !== "draft";
@@ -35,6 +37,7 @@ export default async function EditMediaPage({ params }: { params: Promise<{ id: 
   return (
     <div>
       <AdminPageHeader
+        icon="library"
         back={{ href: "/admin/media", label: tr("กลับคลังสื่อ") }}
         title={
           <>
@@ -43,6 +46,11 @@ export default async function EditMediaPage({ params }: { params: Promise<{ id: 
         }
         actions={
           <>
+            {clip && canEdit && !lockedForEditor ? (
+              <Link href={`/admin/media/${media.id}/clip`} className={btnAccent}>
+                {tr("แก้ไขคลิป")}
+              </Link>
+            ) : null}
             <Link href={`/admin/media/${media.id}/preview`} className={btnSecondary}>
               {tr("ดูตัวอย่างหน้านักศึกษา")}
             </Link>
@@ -58,7 +66,7 @@ export default async function EditMediaPage({ params }: { params: Promise<{ id: 
             : tr("บัญชีนี้ไม่มีสิทธิ์แก้ไขสื่อ")}
         </p>
       ) : (
-        <MediaForm mode="edit" initial={media} canPublish={can(profile.role, "media.publish")} />
+        <MediaForm mode="edit" initial={media} canPublish={can(profile.role, "media.publish")} clips={unused && media.clip_id !== undefined ? { current: clip, unused } : null} />
       )}
     </div>
   );

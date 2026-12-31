@@ -1,20 +1,27 @@
-// หน้าแรก Quest Map (UC01): ส่วนหัว + ความคืบหน้า + การ์ดด่านตามลำดับ playlist หน้าแรก
+// หน้าแรก (UC01): แนะนำเว็บ + ช่องค้นหา + หัวข้อแนะนำ (ตามลำดับ playlist หน้าแรก)
+import "@/components/student/topic-browser.css";
 import Link from "next/link";
 
 import QuestGrid from "@/components/student/QuestGrid";
+import ShareButton from "@/components/student/ShareButton";
 import StudentShell from "@/components/student/StudentShell";
 import { HeroArt } from "@/components/ui/Decor";
+import Icon from "@/components/ui/Icon";
 import { btnAccent } from "@/components/ui/styles";
 import { getDict } from "@/lib/i18n/server";
-import { getHomeSummaries } from "@/lib/public-data";
+import { getAllSummaries, getHomeSummaries } from "@/lib/public-data";
+import { publicSiteUrl } from "@/lib/site-url";
 
 // หน้านี้อยู่ที่ src/app/page.tsx (นอกกลุ่ม (student)) จึงต้องห่อด้วย StudentShell และกำหนด dynamic เอง
 export const dynamic = "force-dynamic";
 
+/** หน้าแรกโชว์เฉพาะหัวข้อแรก ๆ ของ Playlist หน้าแรก ที่เหลือดูในหน้าหัวข้อทั้งหมด */
+const FEATURED_MAX = 3;
+
 export default async function HomePage() {
   const { t } = await getDict();
   // ไม่ throw เมื่อโหลดไม่ได้ เพราะหน้านี้อยู่นอก error boundary ของกลุ่ม (student) แสดงข้อความในหน้าแทน
-  const quests = await getHomeSummaries().catch(() => null);
+  const [quests, all] = await Promise.all([getHomeSummaries().catch(() => null), getAllSummaries().catch(() => null)]);
 
   return (
     <StudentShell>
@@ -27,7 +34,7 @@ export default async function HomePage() {
           </Link>
         </div>
       ) : (
-        <HomeContent quests={quests} t={t} />
+        <HomeContent quests={quests} all={all ?? quests} t={t} />
       )}
     </StudentShell>
   );
@@ -35,14 +42,17 @@ export default async function HomePage() {
 
 function HomeContent({
   quests,
+  all,
   t,
 }: {
   quests: Awaited<ReturnType<typeof getHomeSummaries>>;
+  /** ทุกหัวข้อที่เผยแพร่ ใช้นับจำนวนและเวลารวม */
+  all: Awaited<ReturnType<typeof getAllSummaries>>;
   t: Awaited<ReturnType<typeof getDict>>["t"];
 }) {
-  const totalSec = quests.reduce((n, q) => n + (q.duration_sec ?? 0), 0);
+  const totalSec = all.reduce((n, q) => n + (q.duration_sec ?? 0), 0);
   const facts: { label: string; value: string }[] = [
-    { label: t.home.factLevels, value: t.home.factLevelsValue(quests.length) },
+    { label: t.home.factLevels, value: t.home.factLevelsValue(all.length) },
     ...(totalSec > 0
       ? [{ label: t.home.factTime, value: t.home.factTimeValue(Math.max(1, Math.round(totalSec / 60))) }]
       : []),
@@ -75,23 +85,30 @@ function HomeContent({
                 </div>
               ))}
             </dl>
+            <div className="mt-6">
+              <ShareButton path="/" title={t.share.home} base={publicSiteUrl()} fileName="kmutnb-guide" onDark />
+            </div>
           </div>
-          <form action="/search" method="get" role="search" className="rounded-lg bg-surface p-6 text-ink shadow-md">
+          <form action="/search" method="get" role="search" className="home-search rounded-lg bg-surface p-6 text-ink shadow-md">
             <label htmlFor="home-search" className="block font-semibold text-navy">{t.search.label}</label>
-            <input id="home-search" name="q" type="search" placeholder={t.search.placeholder} className="mt-3 min-h-12 w-full rounded-md border border-line-strong bg-canvas px-4 text-ink" />
-            <button type="submit" className={`${btnAccent} mt-4`}>{t.nav.search}</button>
+            <div className="topics-search">
+              <Icon name="search" size={24} className="topics-search-icon" />
+              <input id="home-search" name="q" type="search" placeholder={t.search.placeholder} maxLength={100} autoComplete="off" />
+              <button type="submit">{t.questsPage.searchButton}</button>
+            </div>
           </form>
         </div>
       </section>
 
       <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="section-title text-2xl">{t.home.allLevels}</h2>
-          <Link href="/quests" className="text-sm font-medium text-navy underline underline-offset-4 hover:text-orange-strong">
-            {t.home.byCategory}
+          <h2 className="section-title text-2xl">{t.home.featured}</h2>
+          <Link href="/topics" className="home-more">
+            {t.questsPage.showAll}
+            <Icon name="arrow" size={18} />
           </Link>
         </div>
-        <QuestGrid quests={quests} showFilter />
+        <QuestGrid quests={quests.slice(0, FEATURED_MAX)} />
       </div>
     </>
   );

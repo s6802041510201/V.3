@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LangQuickToggle, ThemeQuickToggle } from "@/components/student/QuickToggles";
 import StudentNav from "@/components/student/StudentNav";
 import { getDict } from "@/lib/i18n/server";
+import SiteLogo from "@/components/SiteLogo";
 
 // ส่วนหัวแบบมหาวิทยาลัย: แถบบางสี Navy บอกสังกัด + แถบเมนูพื้นสว่าง (ติดบนสุดเมื่อเลื่อนหน้า)
 export default async function SiteHeader() {
@@ -14,9 +15,7 @@ export default async function SiteHeader() {
       </div>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-3" aria-label={t.site.homeAria}>
-          <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-md bg-brand font-heading text-lg text-white">
-            FQ
-          </span>
+          <SiteLogo />
           <span className="wordmark leading-tight">
             <span className="block whitespace-nowrap font-heading text-lg text-navy sm:text-xl">
               {first} <span className="text-orange-strong">{rest.join(" ")}</span>

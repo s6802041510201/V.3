@@ -7,7 +7,7 @@ import { btnAccent, btnPrimary } from "@/components/ui/styles";
 import { GlowBlobs } from "@/components/ui/Decor";
 import DisplayControls from "@/components/ui/DisplayControls";
 import { getDict } from "@/lib/i18n/server";
-import { SITE_NAME } from "@/lib/site";
+import SiteLogo from "@/components/SiteLogo";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getDict()).t.meta.roles };
@@ -63,21 +63,16 @@ const ROLES = [
 
 export default async function RolePickerPage() {
   const { t } = await getDict();
-  const [first, ...rest] = SITE_NAME.split(" ");
+  const [first, ...rest] = t.site.name.split(" ");
   return (
     <div className="flex flex-1 flex-col">
       <header className="border-b border-line bg-surface">
         <div className="bg-band text-white">
           <p className="mx-auto max-w-5xl px-4 py-1.5 text-xs sm:px-6">{t.site.university}</p>
         </div>
-        <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4 sm:px-6">
-          <span
-            aria-hidden="true"
-            className="flex size-10 items-center justify-center rounded-md bg-brand font-heading text-lg text-white"
-          >
-            FQ
-          </span>
-          <p className="wordmark font-heading text-xl text-navy">
+        <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:px-6">
+          <SiteLogo />
+          <p className="wordmark font-heading text-xl text-navy max-[429px]:hidden">
             {first} <span className="text-orange-strong">{rest.join(" ")}</span>
           </p>
           <div className="ml-auto">

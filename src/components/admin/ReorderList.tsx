@@ -10,7 +10,7 @@ type Props<T> = {
   items: T[];
   getKey: (item: T) => string;
   onChange: (next: T[]) => void;
-  /** ชื่อแถวสำหรับอ่านออกเสียง เช่น "เช็กลิสต์ข้อ 2" */
+  /** ชื่อแถวสำหรับอ่านออกเสียง เช่น "แหล่งข้อมูล 2" */
   label: (index: number) => string;
   children: (item: T, index: number) => React.ReactNode;
 };

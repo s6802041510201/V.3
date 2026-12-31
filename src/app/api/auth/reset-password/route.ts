@@ -2,7 +2,9 @@
 // ต้องมีเซสชันจากลิงก์ในอีเมล (ผ่าน /auth/callback แล้ว)
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { hasServiceKey, MUST_CHANGE } from "@/lib/users-admin";
 
 import { getTr } from "@/lib/i18n/server";
 import { tx, trMsg } from "@/lib/i18n/tr";
@@ -37,6 +39,11 @@ export async function POST(request: Request) {
       { error: tr("ตั้งรหัสผ่านใหม่ไม่สำเร็จ กรุณาลองใหม่หรือขอลิงก์ใหม่") },
       { status: 400 },
     );
+  }
+  // ตั้งรหัสผ่านเองแล้ว ปลดเครื่องหมายรหัสผ่านชั่วคราว
+  if (user.app_metadata?.[MUST_CHANGE]) {
+    const cleared = hasServiceKey() ? await createAdminClient().auth.admin.updateUserById(user.id, { app_metadata: { [MUST_CHANGE]: false } }) : null;
+    if (!cleared || cleared.error) return NextResponse.json({ error: tr("ตั้งรหัสผ่านใหม่แล้ว แต่ระบบยังปลดล็อกบัญชีไม่ได้ กรุณากดบันทึกอีกครั้ง หรือแจ้งผู้ดูแลระบบ") }, { status: 500 });
   }
   return NextResponse.json({ ok: true });
 }

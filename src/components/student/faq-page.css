@@ -1,0 +1,51 @@
+/* หน้า "ค้นหา / FAQ" ฝั่งนักศึกษา · แถบหัวและช่องค้นหาใช้ชุดเดียวกับหน้าหัวข้อทั้งหมด (topic-browser.css) */
+.faq-page { --tone: #2563c9; }
+html[data-theme="dark"] .faq-page { --tone: #7fb0ff; }
+.faq-hero-icon {
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  margin: 0 auto 0.9rem;
+  border-radius: 1rem;
+  background: #2563c9;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgb(37 99 201 / 0.28);
+}
+.faq-hero-text { max-width: 36rem; margin: 0.6rem auto 0; color: var(--color-muted); text-wrap: balance; }
+.faq-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.faq-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.95rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: 99px;
+  background: var(--color-surface);
+  font-size: 0.95rem;
+  color: var(--color-ink);
+}
+.faq-nav a:hover { border-color: var(--tone); color: var(--color-navy); }
+.faq-nav svg, .faq-group-title svg { color: var(--tone); }
+.faq-group { margin-top: 2.5rem; scroll-margin-top: 7.5rem; }
+.faq-group-title { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.9rem; font-size: 1.3rem; line-height: 1.4; }
+.faq-list { overflow: hidden; border: 1.5px solid var(--color-line); border-radius: 1rem; background: var(--color-surface); box-shadow: 0 1px 3px rgb(15 23 56 / 0.08); }
+.faq-list > li + li { border-top: 1px solid var(--color-line); }
+.faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.75rem; padding: 0.9rem 1.35rem; font-weight: 600; color: var(--color-navy); cursor: pointer; list-style: none; }
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary:hover { background: color-mix(in srgb, var(--tone) 6%, var(--color-surface)); }
+.faq-list summary:focus-visible { outline-offset: -4px; }
+.faq-list summary svg { color: var(--color-muted); transform: rotate(90deg); transition: transform 0.15s; }
+.faq-list details[open] summary svg { transform: rotate(-90deg); }
+.faq-answer { padding: 0 1.35rem 1.25rem; color: var(--color-ink); }
+.faq-answer > p { white-space: pre-line; overflow-wrap: anywhere; }
+html[data-contrast="high"] :is(.faq-list, .faq-nav a) { border-color: var(--color-edge); }
+/* มือถือ: ปุ่มหัวข้อเลื่อนซ้ายขวาแถวเดียว จะได้เห็นคำถามเร็วขึ้น */
+@media (max-width: 47.99rem) {
+  .faq-nav { flex-wrap: nowrap; justify-content: flex-start; margin-inline: -1rem; padding: 0.25rem 1rem 0.6rem; overflow-x: auto; }
+  .faq-nav a { flex: none; }
+  .faq-group-title { font-size: 1.15rem; }
+  .faq-list summary, .faq-answer { padding-inline: 1.05rem; }
+}
+@media (prefers-reduced-motion: reduce) { .faq-list summary svg { transition: none; } }

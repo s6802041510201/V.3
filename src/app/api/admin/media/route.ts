@@ -2,6 +2,7 @@
 // POST /api/admin/media  สร้างสื่อใหม่ (Admin, Teacher) Teacher (editor ในฐานข้อมูล) สร้างได้เฉพาะฉบับร่าง
 import { NextResponse } from "next/server";
 import { getCurrentProfile } from "@/lib/auth";
+import { getClip } from "@/lib/clips-admin";
 import { PAGE_SIZE, parseListParams, totalPages } from "@/lib/media-list";
 import { fetchMediaList, fetchMediaSummary } from "@/lib/media-list-server";
 import { buildMediaRow, mapDbError } from "@/lib/media-server";
@@ -46,10 +47,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: firstIssues(parsed.error, 3, (m) => trMsg(tr, m)) }, { status: 400 });
 
   // Editor ห้ามเผยแพร่/ตั้งเวลา ต่อให้ส่ง action มาก็ไม่สน
-  const built = buildMediaRow(parsed.data, profile.role, null);
+  const supabase = await createClient();
+  const clip = await getClip(supabase, parsed.data.clip_id);
+  const built = buildMediaRow(parsed.data, profile.role, null, !!clip?.published_path);
   if ("error" in built) return NextResponse.json({ error: tr(built.error) }, { status: 400 });
 
-  const supabase = await createClient();
   const { data, error } = await supabase.from("media").insert(built.row).select("id").single();
   if (error) {
     const m = mapDbError(error);

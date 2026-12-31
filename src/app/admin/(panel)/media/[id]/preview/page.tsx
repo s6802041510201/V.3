@@ -6,6 +6,7 @@ import QuestView from "@/components/student/QuestView";
 import { badgeClass } from "@/components/ui/styles";
 import { requirePermission } from "@/lib/auth";
 import { LIVE_STATE_CLASS, LIVE_STATE_LABEL, type LiveState } from "@/lib/format";
+import { getClipVersion } from "@/lib/public-data";
 import { toDetail } from "@/lib/quest-types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,7 +14,7 @@ import { getTr } from "@/lib/i18n/server";
 import { tx } from "@/lib/i18n/tr";
 export async function generateMetadata() {
   const tr = await getTr();
-  return { title: tr("ดูตัวอย่าง | FRESHY QUEST") };
+  return { title: tr("ดูตัวอย่าง | รอบรู้ มจพ.") };
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -40,7 +41,8 @@ export default async function PreviewMediaPage({ params }: { params: Promise<{ i
     .maybeSingle<Record<string, unknown> & { live_state: LiveState }>();
   if (!row || row.live_state === "deleted") notFound();
 
-  const quest = toDetail(row);
+  const detail = toDetail(row);
+  const quest = { ...detail, clip_version: await getClipVersion(supabase, detail.clip_id) };
   const state = row.live_state;
 
   return (
@@ -58,7 +60,7 @@ export default async function PreviewMediaPage({ params }: { params: Promise<{ i
             </span>
           </p>
           <p className="text-white/85">
-            {tr("{v1} · แสดงข้อมูลที่บันทึกล่าสุด · สิ่งที่ลองกด (ดูแล้ว เช็กลิสต์ แบบฝึก) ไม่ถูกบันทึกและหายเมื่อปิดหน้านี้", { v1: tr(STATE_NOTE[state]) })}
+            {tr("{v1} · แสดงข้อมูลที่บันทึกล่าสุด", { v1: tr(STATE_NOTE[state]) })}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -70,7 +72,7 @@ export default async function PreviewMediaPage({ params }: { params: Promise<{ i
           </Link>
           {state === "live" ? (
             <a
-              href={`/quest/${quest.slug}`}
+              href={`/topic/${quest.slug}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center rounded-md border border-white/50 px-4 text-sm font-semibold text-white hover:bg-white/10"

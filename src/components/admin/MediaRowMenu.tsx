@@ -224,7 +224,7 @@ export default function MediaRowMenu({ id, title, liveState, canEdit, canPublish
         }
         message={
           pending === "delete"
-            ? tr("ย้าย \"{title}\" ไปถังขยะ นักศึกษาจะมองไม่เห็นทันที (กู้คืนได้จากหน้าถังขยะ)", { title })
+            ? tr("ย้าย \"{title}\" ไปถังขยะ นักศึกษาจะมองไม่เห็นทันที (กู้คืนได้จากหน้าถังขยะภายใน 30 วัน)", { title })
             : pending === "publish"
               ? tr("\"{title}\" จะขึ้นหน้าเว็บให้นักศึกษาเห็นทันที", { title })
               : tr("\"{title}\" จะกลับเป็นฉบับร่าง นักศึกษาจะมองไม่เห็นทันที (ข้อมูลและไฟล์ยังอยู่ครบ)", { title })

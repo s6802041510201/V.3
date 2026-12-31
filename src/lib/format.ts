@@ -40,6 +40,15 @@ export function formatDateTime(iso: string | null | undefined, lang: "th" | "en"
   return Number.isNaN(d.getTime()) ? "-" : enDateTime.format(d);
 }
 
+/** วันที่แบบเต็มกับเวลาไทย ณ ตอนนี้: "30 ธันวาคม 2569" และ "23:02" */
+export function nowInThailand(lang: "th" | "en"): { date: string; time: string } {
+  const now = new Date();
+  return {
+    date: new Intl.DateTimeFormat(lang === "th" ? "th-TH-u-ca-buddhist" : "en-GB", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" }).format(now),
+    time: new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(now),
+  };
+}
+
 /** ISO -> ค่าสำหรับ <input type="datetime-local"> เป็นเวลาไทย "YYYY-MM-DDTHH:mm" */
 export function toBangkokInputValue(iso: string | null | undefined): string {
   if (!iso) return "";

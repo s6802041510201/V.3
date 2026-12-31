@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentProfile } from "@/lib/auth";
+import { trashCutoff } from "@/lib/clips";
 import { mapDbError } from "@/lib/media-server";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -25,7 +26,7 @@ export async function POST(_request: Request, { params }: Ctx) {
     .from("media")
     .update({ deleted_at: null })
     .eq("id", id)
-    .not("deleted_at", "is", null)
+    .gte("deleted_at", trashCutoff()) // เกิน 30 วันถือว่าลบถาวรแล้ว
     .select("id");
   if (error) {
     const m = mapDbError(error);

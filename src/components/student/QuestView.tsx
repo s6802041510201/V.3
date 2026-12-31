@@ -1,13 +1,14 @@
-// เนื้อหาหน้าห้องดูวิดีโอของแต่ละด่าน ใช้ร่วมกันระหว่างหน้านักศึกษา (/quest/[slug]) และหน้าดูตัวอย่างของผู้ดูแล
-// โหมด preview: ไม่เก็บความคืบหน้าจริง ไม่มีลิงก์ย้อนกลับ/ด่านก่อนหน้า-ถัดไป
+// เนื้อหาหน้าห้องดูวิดีโอของแต่ละด่าน ใช้ร่วมกันระหว่างหน้านักศึกษา (/topic/[slug]) และหน้าดูตัวอย่างของผู้ดูแล
+// โหมด preview: ไม่มีลิงก์ย้อนกลับ/ด่านก่อนหน้า-ถัดไป
 import Link from "next/link";
-import QuizBox from "@/components/student/QuizBox";
-import WatchRoom from "@/components/student/WatchRoom";
+import ShareButton from "@/components/student/ShareButton";
+import TopicPlayer from "@/components/student/TopicPlayer";
 import { cardClass } from "@/components/ui/styles";
 import { formatDateOnly, formatDuration } from "@/lib/format";
 import { getDict } from "@/lib/i18n/server";
+import { publicSiteUrl } from "@/lib/site-url";
+import { publicUrl } from "@/lib/storage";
 import { topicCategory, topicCategoryLabel } from "@/lib/topic-categories";
-import { PreviewProvider } from "@/lib/preview";
 import type { QuestDetail, QuestSummary } from "@/lib/quest-types";
 
 function Block({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -36,42 +37,54 @@ export default async function QuestView({
   preview?: boolean;
 }) {
   const { lang, t } = await getDict();
-  const content = (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-10">
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 md:py-6">
       {preview ? null : (
         <Link href="/" className="inline-flex min-h-11 items-center text-sm font-medium text-navy underline underline-offset-4 hover:text-orange-strong">
           {t.quest.back}
         </Link>
       )}
 
-      <header className={preview ? "mb-8" : "mb-8"}>
+      <header className="mb-5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-md bg-brand px-3 py-1 text-sm font-semibold text-white">{t.grid.level(q.episode_no)}</span>
-            <span className="rounded-md bg-tint px-3 py-1 text-sm font-medium text-navy">{topicCategoryLabel(topicCategory(q.title, q.category), lang)}</span>
+          <span className="rounded-md bg-tint px-3 py-1 text-sm font-medium text-navy">{topicCategoryLabel(topicCategory(q.title, q.category), lang)}</span>
           {q.duration_sec ? (
             <span className="text-sm text-muted">{t.grid.minutes(formatDuration(q.duration_sec))}</span>
           ) : null}
         </div>
-        <h1 className="mt-4 text-3xl md:text-4xl">{q.title}</h1>
-        {q.description ? <p className="mt-3 max-w-3xl text-muted">{q.description}</p> : null}
+        <h1 className="mt-3 text-2xl md:text-3xl">{q.title}</h1>
       </header>
 
-      <WatchRoom
+      <TopicPlayer
+        key={q.clip_version ?? q.id}
         title={q.title}
+        clipSrc={q.clip_version ? (preview ? `/api/admin/media/${q.id}/clip` : `/topic/${q.slug}/clip?v=${q.clip_version}`) : null}
         video169={q.video_169_path}
         video916={q.video_916_path}
         subtitle={q.subtitle_path}
-        cover={q.cover_path}
+        cover={q.cover_path ? publicUrl(q.cover_path) : null}
         chapters={q.chapters}
+        duration={q.duration_sec}
+        next={next && !preview ? { href: `/topic/${next.slug}`, label: t.quest.next } : null}
       />
 
-      <div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
-        {q.quiz.length > 0 ? (
-          <Block id="quiz-title" title={t.quest.quiz}>
-            <QuizBox mediaId={q.id} questions={q.quiz} />
-          </Block>
-        ) : null}
+      <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-3xl min-w-0 flex-[1_1_20rem]">
+          {q.description ? <p>{q.description}</p> : null}
+          <p className="mt-1 text-sm text-muted">{t.player.dataNote}</p>
+        </div>
+        {preview ? null : (
+          <ShareButton
+            path={`/topic/${q.slug}`}
+            title={t.quest.levelTitle(q.episode_no, q.title)}
+            base={publicSiteUrl()}
+            fileName={`kmutnb-guide-${q.slug}`}
+          />
+        )}
+      </div>
 
+      <div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
         {q.sources.length > 0 ? (
           <Block id="sources-title" title={t.quest.sources}>
             <ul className="space-y-2">
@@ -122,7 +135,7 @@ export default async function QuestView({
       {preview ? null : (
         <nav aria-label={t.quest.navLabel} className="mt-10 grid gap-4 sm:grid-cols-2">
           {prev ? (
-            <Link href={`/quest/${prev.slug}`} className={`${cardClass} block p-5 transition hover:border-navy hover:shadow-md`}>
+            <Link href={`/topic/${prev.slug}`} className={`${cardClass} block p-5 transition hover:border-navy hover:shadow-md`}>
               <span className="text-sm text-muted">{t.quest.prev}</span>
               <span className="mt-1 block font-medium text-navy">
                 {t.quest.levelTitle(prev.episode_no, prev.title)}
@@ -132,7 +145,7 @@ export default async function QuestView({
             <span />
           )}
           {next ? (
-            <Link href={`/quest/${next.slug}`} className={`${cardClass} block p-5 text-right transition hover:border-navy hover:shadow-md`}>
+            <Link href={`/topic/${next.slug}`} className={`${cardClass} block p-5 text-right transition hover:border-navy hover:shadow-md`}>
               <span className="text-sm text-muted">{t.quest.next}</span>
               <span className="mt-1 block font-medium text-navy">
                 {t.quest.levelTitle(next.episode_no, next.title)}
@@ -143,5 +156,4 @@ export default async function QuestView({
       )}
     </div>
   );
-  return preview ? <PreviewProvider>{content}</PreviewProvider> : content;
 }

@@ -39,7 +39,10 @@ export async function proxy(request: NextRequest) {
   const isPublicAdminPage = PUBLIC_ADMIN_PATHS.includes(path);
 
   // ยังไม่ล็อกอินแต่เข้าหน้าหลังบ้าน -> ส่งไปหน้าล็อกอิน
-  if (isAdminPage && !isPublicAdminPage && !user) {
+  // คลิป ICIT ต้นแบบของหน้าแก้คลิปเป็นไฟล์ใน public/clip3d จึงต้องกันที่ตรงนี้
+  const isClip3D = path === "/clip3d/icit.html";
+
+  if (((isAdminPage && !isPublicAdminPage) || isClip3D) && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
     url.search = "";
@@ -51,5 +54,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // รันเฉพาะหลังบ้านและ API/auth ส่วนหน้านักศึกษาไม่ต้องใช้เซสชัน
-  matcher: ["/admin/:path*", "/api/:path*", "/auth/:path*"],
+  matcher: ["/admin/:path*", "/api/:path*", "/auth/:path*", "/clip3d/icit.html"],
 };

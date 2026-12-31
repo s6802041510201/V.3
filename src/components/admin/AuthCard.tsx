@@ -7,7 +7,7 @@ import { btnPrimary, inputClass as input } from "@/components/ui/styles";
 import { DotField } from "@/components/ui/Decor";
 import DisplayControls from "@/components/ui/DisplayControls";
 import { useI18n } from "@/lib/i18n/client";
-import { SITE_NAME } from "@/lib/site";
+import SiteLogo from "@/components/SiteLogo";
 
 export const inputClass = input;
 export const buttonClass = `${btnPrimary} w-full`;
@@ -22,18 +22,13 @@ export function AuthCard({
   children: React.ReactNode;
 }) {
   const { t } = useI18n();
-  const [first, ...rest] = SITE_NAME.split(" ");
+  const [first, ...rest] = t.site.name.split(" ");
   return (
     <div className="flex flex-1 flex-col md:flex-row">
       <aside className="on-dark relative isolate overflow-hidden bg-band px-6 py-5 text-white md:flex md:w-5/12 md:max-w-xl md:flex-col md:justify-between md:px-12 md:py-14">
         <DotField className="[mask-image:linear-gradient(to_bottom,transparent,#000_40%,transparent)]" />
         <div className="relative flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="flex size-10 items-center justify-center rounded-md bg-white font-heading text-lg text-[#1f2b5c]"
-          >
-            FQ
-          </span>
+          <SiteLogo />
           <p className="font-heading text-xl text-white">
             {first} <span className="text-orange-soft">{rest.join(" ")}</span>
           </p>

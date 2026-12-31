@@ -2,15 +2,6 @@
 // (ข้อมูลใน jsonb แก้ได้จากหลายทาง จึงตรวจรูปแบบซ้ำก่อนเอาไปแสดง ไม่เชื่อค่าตรง ๆ)
 
 export type Chapter = { time_sec: number; title: string };
-export type ChecklistItem = { id: string; text: string };
-export type QuizChoice = { id: string; text: string };
-export type QuizQuestion = {
-  id: string;
-  question: string;
-  choices: QuizChoice[];
-  answer: string;
-  explanation: string | null;
-};
 export type Source = { label: string; url: string; checked_at: string | null };
 export type Contact = { label: string; value: string; url: string | null };
 
@@ -29,9 +20,10 @@ export type QuestDetail = QuestSummary & {
   video_169_path: string | null;
   video_916_path: string | null;
   subtitle_path: string | null;
+  clip_id: string | null;
+  /** มีค่า = แสดงคลิปที่แก้ได้แทน MP4 */
+  clip_version: string | null;
   chapters: Chapter[];
-  checklist: ChecklistItem[];
-  quiz: QuizQuestion[];
   sources: Source[];
   contacts: Contact[];
 };
@@ -66,44 +58,6 @@ export function normalizeChapters(v: unknown): Chapter[] {
   return out.sort((a, b) => a.time_sec - b.time_sec);
 }
 
-export function normalizeChecklist(v: unknown): ChecklistItem[] {
-  if (!Array.isArray(v)) return [];
-  const seen = new Set<string>();
-  const out: ChecklistItem[] = [];
-  for (const r of v) {
-    if (!isRecord(r)) continue;
-    const id = str(r.id);
-    const text = str(r.text);
-    if (id && text && !seen.has(id)) {
-      seen.add(id);
-      out.push({ id, text });
-    }
-  }
-  return out;
-}
-
-export function normalizeQuiz(v: unknown): QuizQuestion[] {
-  if (!Array.isArray(v)) return [];
-  const out: QuizQuestion[] = [];
-  for (const r of v) {
-    if (!isRecord(r) || !Array.isArray(r.choices)) continue;
-    const id = str(r.id);
-    const question = str(r.question);
-    const answer = str(r.answer);
-    const choices: QuizChoice[] = [];
-    for (const c of r.choices) {
-      if (!isRecord(c)) continue;
-      const cid = str(c.id);
-      const text = str(c.text);
-      if (cid && text) choices.push({ id: cid, text });
-    }
-    if (id && question && answer && choices.length >= 2 && choices.some((c) => c.id === answer)) {
-      out.push({ id, question, choices, answer, explanation: str(r.explanation) });
-    }
-  }
-  return out;
-}
-
 export function normalizeSources(v: unknown): Source[] {
   if (!Array.isArray(v)) return [];
   const out: Source[] = [];
@@ -128,22 +82,6 @@ export function normalizeContacts(v: unknown): Contact[] {
   return out;
 }
 
-/** รวมช่องทางติดต่อจากทุกด่าน ตัดตัวซ้ำ (ชื่อ+ค่าเหมือนกัน) */
-export function mergeContacts(lists: Contact[][]): Contact[] {
-  const seen = new Set<string>();
-  const out: Contact[] = [];
-  for (const list of lists) {
-    for (const c of list) {
-      const key = `${c.label}\u0000${c.value}`;
-      if (!seen.has(key)) {
-        seen.add(key);
-        out.push(c);
-      }
-    }
-  }
-  return out;
-}
-
 export function toDetail(row: Record<string, unknown>): QuestDetail {
   return {
     id: String(row.id),
@@ -157,9 +95,9 @@ export function toDetail(row: Record<string, unknown>): QuestDetail {
     video_169_path: str(row.video_169_path),
     video_916_path: str(row.video_916_path),
     subtitle_path: str(row.subtitle_path),
+    clip_id: str(row.clip_id),
+    clip_version: null,
     chapters: normalizeChapters(row.chapters),
-    checklist: normalizeChecklist(row.checklist),
-    quiz: normalizeQuiz(row.quiz),
     sources: normalizeSources(row.sources),
     contacts: normalizeContacts(row.contacts),
   };

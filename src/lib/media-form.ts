@@ -6,18 +6,8 @@ import type { MediaAction } from "@/lib/validators";
 
 import { trNow } from "@/lib/i18n/tr";
 export type ChapterRow = { key: string; time: string; title: string };
-export type ChecklistRow = { id: string; text: string };
 export type SourceRow = { key: string; label: string; url: string; checked_at: string };
 export type ContactRow = { key: string; label: string; value: string; url: string };
-export type ChoiceRow = { id: string; text: string };
-export type QuizRow = {
-  id: string;
-  question: string;
-  choices: ChoiceRow[];
-  answer: string;
-  explanation: string;
-};
-
 export type MediaFormInitial = {
   id?: string;
   episode_no: number | null;
@@ -28,17 +18,12 @@ export type MediaFormInitial = {
   video_169_path: string | null;
   video_916_path: string | null;
   subtitle_path: string | null;
+  /** undefined = ฐานข้อมูลยังไม่ได้รัน clips.sql */
+  clip_id?: string | null;
+  updated_at?: string;
   cover_path: string | null;
   duration_sec: number | null;
   chapters: { time_sec: number; title: string }[];
-  checklist: { id: string; text: string }[];
-  quiz: {
-    id: string;
-    question: string;
-    choices: { id: string; text: string }[];
-    answer: string;
-    explanation?: string | null;
-  }[];
   sources: { label: string; url: string; checked_at?: string | null }[];
   contacts: { label: string; value: string; url?: string | null }[];
   status: "draft" | "scheduled" | "published";
@@ -58,8 +43,6 @@ export const EMPTY_MEDIA: MediaFormInitial = {
   cover_path: null,
   duration_sec: null,
   chapters: [],
-  checklist: [],
-  quiz: [],
   sources: [],
   contacts: [],
   status: "draft",
@@ -76,11 +59,10 @@ export type FormState = {
   video169: string;
   video916: string;
   subtitle: string;
+  clipId: string | null;
   cover: string;
   duration: string;
   chapters: ChapterRow[];
-  checklist: ChecklistRow[];
-  quiz: QuizRow[];
   sources: SourceRow[];
   contacts: ContactRow[];
   action: MediaAction;
@@ -95,8 +77,6 @@ export function newId(): string {
   return Math.random().toString(36).slice(2, 10).padEnd(8, "0");
 }
 
-export const CHOICE_IDS = ["a", "b", "c", "d"];
-
 export function toFormState(initial: MediaFormInitial): FormState {
   return {
     episodeNo: initial.episode_no?.toString() ?? "",
@@ -107,17 +87,10 @@ export function toFormState(initial: MediaFormInitial): FormState {
     video169: initial.video_169_path ?? "",
     video916: initial.video_916_path ?? "",
     subtitle: initial.subtitle_path ?? "",
+    clipId: initial.clip_id ?? null,
     cover: initial.cover_path ?? "",
     duration: initial.duration_sec != null ? formatDuration(initial.duration_sec) : "",
     chapters: initial.chapters.map((c) => ({ key: newId(), time: formatDuration(c.time_sec), title: c.title })),
-    checklist: initial.checklist.map((c) => ({ id: c.id, text: c.text })),
-    quiz: initial.quiz.map((q) => ({
-      id: q.id,
-      question: q.question,
-      choices: q.choices.map((c) => ({ id: c.id, text: c.text })),
-      answer: q.answer,
-      explanation: q.explanation ?? "",
-    })),
     sources: initial.sources.map((s) => ({
       key: newId(),
       label: s.label,
@@ -137,20 +110,6 @@ export function snapshot(f: FormState): string {
   return JSON.stringify(f, (k, v) => (k === "key" ? undefined : v));
 }
 
-export function newQuestion(): QuizRow {
-  return {
-    id: newId(),
-    question: "",
-    choices: [
-      { id: "a", text: "" },
-      { id: "b", text: "" },
-      { id: "c", text: "" },
-    ],
-    answer: "a",
-    explanation: "",
-  };
-}
-
 const blank = (s: string) => !s.trim();
 
 export type BuiltPayload = {
@@ -165,7 +124,7 @@ export type BuiltPayload = {
  * - แถวที่เว้นว่างทั้งแถวถูกตัดทิ้ง; บทเรียงตามเวลา
  * - rk = key ของแถวตามลำดับในข้อมูลที่ส่ง เพื่อแปลง index ของ Zod กลับเป็นแถวที่ผู้ใช้เห็น
  */
-export function buildPayload(f: FormState, canPublish: boolean, now: Date = new Date()): BuiltPayload {
+export function buildPayload(f: FormState, canPublish: boolean, clipsReady = false, now: Date = new Date()): BuiltPayload {
   const issues: FormIssue[] = [];
 
   const ep = blank(f.episodeNo) ? NaN : Number(f.episodeNo);
@@ -192,8 +151,6 @@ export function buildPayload(f: FormState, canPublish: boolean, now: Date = new 
     return { time_sec: sec ?? Number.NaN, title: c.title };
   });
 
-  const checklistRows = f.checklist.filter((c) => !blank(c.text));
-  const quizRows = f.quiz.filter((q) => !blank(q.question) || q.choices.some((c) => !blank(c.text)));
   const sourceRows = f.sources.filter((s) => !blank(s.label) || !blank(s.url));
   const contactRows = f.contacts.filter((c) => !blank(c.label) || !blank(c.value) || !blank(c.url));
 
@@ -205,8 +162,8 @@ export function buildPayload(f: FormState, canPublish: boolean, now: Date = new 
     issues.push({ key: "publish_at", message: trNow("กรุณาระบุเวลาเริ่มเผยแพร่เมื่อเลือกตั้งเวลา") });
   }
   if (action !== "draft") {
-    if (blank(f.video169) && blank(f.video916)) {
-      issues.push({ key: "video", message: trNow("ต้องมีไฟล์วิดีโออย่างน้อย 1 ไฟล์ก่อนเผยแพร่ (อัปโหลดในส่วน “ไฟล์”)") });
+    if (blank(f.video169) && blank(f.video916) && !f.clipId) {
+      issues.push({ key: "video", message: trNow("ต้องมีคลิปหรือวิดีโอก่อนเผยแพร่") });
     }
     const start = action === "schedule" ? publishAtIso : now.toISOString();
     if (unpublishAtIso && start && new Date(unpublishAtIso) <= new Date(start)) {
@@ -223,17 +180,10 @@ export function buildPayload(f: FormState, canPublish: boolean, now: Date = new 
     video_169_path: f.video169,
     video_916_path: f.video916,
     subtitle_path: f.subtitle,
+    ...(clipsReady ? { clip_id: f.clipId } : {}),
     cover_path: f.cover,
     duration_sec: durationSec,
     chapters,
-    checklist: checklistRows.map((c) => ({ id: c.id, text: c.text })),
-    quiz: quizRows.map((q) => ({
-      id: q.id,
-      question: q.question,
-      choices: q.choices.map((c) => ({ id: c.id, text: c.text })),
-      answer: q.answer,
-      explanation: q.explanation,
-    })),
     sources: sourceRows.map((s) => ({ label: s.label, url: s.url, checked_at: s.checked_at || null })),
     contacts: contactRows.map((c) => ({ label: c.label, value: c.value, url: c.url || null })),
     // Teacher: ส่ง draft เสมอ (เซิร์ฟเวอร์บังคับซ้ำ)
@@ -244,8 +194,6 @@ export function buildPayload(f: FormState, canPublish: boolean, now: Date = new 
 
   const rk: RowKeys = {
     chapters: sortedChapters.map((c) => c.key),
-    checklist: checklistRows.map((c) => c.id),
-    quiz: quizRows.map((q) => ({ key: q.id, choices: q.choices.map((c) => c.id) })),
     sources: sourceRows.map((s) => s.key),
     contacts: contactRows.map((c) => c.key),
   };

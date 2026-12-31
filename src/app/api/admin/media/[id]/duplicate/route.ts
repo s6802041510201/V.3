@@ -1,9 +1,10 @@
 // POST /api/admin/media/:id/duplicate  ทำสำเนาสื่อเป็นฉบับร่างใหม่ (Admin, Teacher)
 // เลขด่านใหม่ = เลขสูงสุดที่ใช้อยู่ + 1, slug = "<slug>-copy" (ชนก็ต่อ -2, -3 ...)
-// ไฟล์วิดีโอ/ซับ/ปก ใช้ path เดียวกับต้นฉบับ (ไม่คัดลอกไฟล์จริง ประหยัดพื้นที่ 1 GB)
+// ไฟล์วิดีโอ/ซับ/ปก ใช้ path เดียวกับต้นฉบับ (ไม่คัดลอกไฟล์จริง ประหยัดพื้นที่ 1 GB) ส่วนคลิปที่แก้ได้คัดลอกเป็นของตัวเอง
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentProfile } from "@/lib/auth";
+import { copyClip, getClip } from "@/lib/clips-admin";
 import { copySlug, copyTitle, mapDbError } from "@/lib/media-server";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -11,13 +12,13 @@ import { createClient } from "@/lib/supabase/server";
 import { getTr } from "@/lib/i18n/server";
 type Ctx = { params: Promise<{ id: string }> };
 
-const COPY_FIELDS =
-  "slug, title, description, category, video_169_path, video_916_path, subtitle_path, cover_path, duration_sec, chapters, checklist, quiz, sources, contacts, deleted_at";
+const COPY_FIELDS = ["description", "category", "video_169_path", "video_916_path", "subtitle_path", "cover_path", "duration_sec", "chapters", "sources", "contacts"];
 
 type Source = {
   slug: string;
   title: string;
   deleted_at: string | null;
+  clip_id?: string | null;
 } & Record<string, unknown>;
 
 export async function POST(_request: Request, { params }: Ctx) {
@@ -32,12 +33,18 @@ export async function POST(_request: Request, { params }: Ctx) {
     return NextResponse.json({ error: tr("รหัสสื่อไม่ถูกต้อง") }, { status: 400 });
 
   const supabase = await createClient();
-  const { data: src } = await supabase.from("media").select(COPY_FIELDS).eq("id", id).maybeSingle<Source>();
+  const { data: src } = await supabase.from("media").select("*").eq("id", id).maybeSingle<Source>();
   if (!src || src.deleted_at)
     return NextResponse.json({ error: tr("ไม่พบสื่อนี้ (อาจถูกลบไปแล้ว)") }, { status: 404 });
 
-  const { deleted_at: _drop, ...content } = src;
-  void _drop;
+  const content: Record<string, unknown> = Object.fromEntries(COPY_FIELDS.map((k) => [k, src[k]]));
+  // คลิปต้องคัดลอกจริง ไม่อย่างนั้นแก้สำเนาแล้วต้นฉบับเปลี่ยนตาม
+  const clip = await getClip(supabase, src.clip_id);
+  if (clip) {
+    const copy = await copyClip(supabase, clip);
+    if (!copy) return NextResponse.json({ error: tr("คัดลอกคลิปไม่สำเร็จ ลองอีกครั้ง") }, { status: 400 });
+    content.clip_id = copy;
+  }
 
   // ลองได้สูงสุด 5 ครั้ง เผื่อมีคนสร้างพร้อมกันจนเลขด่าน/slug ชน
   let slugAttempt = 1;

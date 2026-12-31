@@ -1,0 +1,46 @@
+{
+  "v": 1,
+  "scenes": [
+    {
+      "id": "title",
+      "type": "title",
+      "heading": "ใช้งานระบบ ICIT",
+      "sub": "สำหรับนักศึกษาใหม่ มจพ.",
+      "image": "",
+      "highlights": [],
+      "cards": [],
+      "subtitles": "เพิ่งเข้าเรียน มจพ. แล้วไม่แน่ใจ\nว่าต้องเริ่มใช้ระบบออนไลน์จากตรงไหนใช่ไหมคะ",
+      "audio": "/slides-demo/voice-title.mp3",
+      "audioSec": 5.77
+    },
+    {
+      "id": "account",
+      "type": "screen",
+      "heading": "เปิดบัญชีที่ account.kmutnb.ac.th",
+      "sub": "1",
+      "image": "/slides-demo/account.jpg",
+      "highlights": [{ "x": 0.24, "y": 0.56, "w": 0.214, "h": 0.055 }],
+      "cards": [],
+      "subtitles": "ก่อนใช้บริการเหล่านี้ เราต้องมีบัญชีก่อน\nเริ่มได้ที่เว็บ Account ของมหาวิทยาลัย\nตรงปุ่มเปิดใช้งานบัญชีค่ะ",
+      "audio": "/slides-demo/voice-account.mp3",
+      "audioSec": 7.0
+    },
+    {
+      "id": "print",
+      "type": "cards",
+      "heading": "ค่าบริการพิมพ์เอกสาร",
+      "sub": "เติมเงินก่อนใช้ เงินที่เหลือใช้ต่อเทอมหน้าได้",
+      "image": "",
+      "highlights": [],
+      "cards": [
+        { "title": "A4 ขาวดำ", "value": "1 บาท" },
+        { "title": "A4 สี", "value": "8 บาท" },
+        { "title": "A3 ขาวดำ", "value": "4 บาท" },
+        { "title": "A3 สี", "value": "20 บาท" }
+      ],
+      "subtitles": "ถ้าพิมพ์ขาวดำขนาด A4 จะอยู่ที่หน้าละ 1 บาท\nต้องเติมเงินไว้ก่อน\nถ้าใช้ไม่หมด เก็บไว้ใช้เทอมหน้าได้ค่ะ",
+      "audio": "/slides-demo/voice-print.mp3",
+      "audioSec": 6.79
+    }
+  ]
+}

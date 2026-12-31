@@ -1,0 +1,27 @@
+.help-box {
+  --tone: #2f78e6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 3rem;
+  padding: 2.25rem 1.25rem;
+  border: 1.5px solid color-mix(in srgb, var(--tone) 35%, var(--color-surface));
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--tone) 8%, var(--color-surface));
+  color: var(--color-ink);
+  text-align: center;
+  text-wrap: balance;
+}
+.help-icon { color: var(--tone); }
+.help-ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 2rem; }
+.help-ways li { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; }
+.help-ways span { color: var(--color-muted); }
+.help-unit { display: inline-block; padding-block: 0.4rem; font-weight: 600; color: var(--color-navy); text-decoration: underline; text-underline-offset: 3px; }
+.help-unit:hover { color: var(--color-orange-strong); }
+.help-ways a { font-weight: 600; color: var(--color-navy); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+@media (min-width: 40rem) {
+  .help-ways li + li { padding-left: 2rem; border-left: 1.5px solid var(--color-line); }
+}
+html[data-theme="dark"] .help-box { --tone: #7fb0ff; }
+html[data-contrast="high"] .help-box { border-color: var(--color-edge); }

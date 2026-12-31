@@ -14,7 +14,7 @@
   --color-orange: #e8622c; /* ไฮไลต์ปุ่มที่ต้องกด (ใช้เป็นพื้นปุ่มเท่านั้น) */
   --color-peri: #7c86e0; /* Periwinkle: ขอบ/การ์ด */
   --color-cyan: #3fc6ff; /* Holo Cyan: เส้นกริดเรืองแสง */
-  --color-teal: #1f8a7a; /* สำเร็จ ถูกต้อง Checklist */
+  --color-teal: #1f8a7a; /* สำเร็จ ถูกต้อง */
   --color-red: #d64545; /* ข้อห้าม คำเตือน */
 
   /*
@@ -184,41 +184,6 @@ html[data-theme="dark"] .card-head h3 {
 }
 html[data-contrast="high"] .card-head h2,
 html[data-contrast="high"] .card-head h3 {
-  text-shadow: none;
-}
-
-/* แถบหัวหน้าของหน้าหลังบ้าน (ชื่อหน้า + คำอธิบาย + ปุ่ม): สว่างเป็นฟ้าอ่อน มืดเป็นฟ้าเรืองแสงเหมือนแถบหัวข้อการ์ด */
-:root {
-  --ph-bg: #d9e8fb;
-  --ph-edge: #8fb3e6;
-}
-html[data-theme="dark"] {
-  --ph-bg: #1d395a;
-  --ph-edge: rgb(63 198 255 / 0.65);
-}
-html[data-contrast="high"] {
-  --ph-bg: #e3e8fa;
-  --ph-edge: #0b1330;
-}
-html[data-theme="dark"][data-contrast="high"] {
-  --ph-bg: #12183a;
-  --ph-edge: #ffffff;
-}
-.page-head {
-  background: var(--ph-bg);
-  border: 1.5px solid var(--ph-edge);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 0 16px var(--head-glow);
-}
-.page-head h1 {
-  color: var(--head-fg-ph, var(--color-navy));
-}
-html[data-theme="dark"] .page-head h1 {
-  color: #e6f8ff;
-  text-shadow: 0 0 12px var(--head-glow);
-}
-html[data-contrast="high"] .page-head h1 {
-  color: var(--color-ink);
   text-shadow: none;
 }
 
@@ -555,13 +520,13 @@ html[data-theme="dark"][data-contrast="high"] textarea {
   border-color: #ffffff;
 }
 
-/* ตัวอักษรขยายบนจอแคบ: ซ่อนชื่อเว็บข้างโลโก้ FQ เพื่อให้ปุ่มในหัวเว็บไม่ล้นจอ (ยังมี aria-label บนลิงก์หน้าแรก) */
+/* ตัวอักษรขยายบนจอแคบ: ซ่อนชื่อเว็บข้างโลโก้ เพื่อให้ปุ่มในหัวเว็บไม่ล้นจอ (ยังมี aria-label บนลิงก์หน้าแรก) */
 @media (max-width: 39.99rem) {
   html[data-text] .wordmark {
     display: none;
   }
 }
-@media (max-width: 24.99rem) {
+@media (max-width: 22.4rem) {
   .wordmark {
     display: none;
   }

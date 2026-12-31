@@ -23,6 +23,16 @@ import {
 } from "@/lib/storage";
 
 import { useI18n } from "@/lib/i18n/client";
+import { tx } from "@/lib/i18n/tr";
+
+// ปุ่มบอกชื่อสิ่งที่เลือกหรือเปลี่ยน ไม่ใช้คำว่า "ไฟล์" เฉย ๆ เพราะในหน้าเดียวมีหลายช่อง
+const BUTTON: Record<SlotKind, { choose: string; change: string }> = {
+  video169: { choose: tx("เลือกวิดีโอแนวนอน"), change: tx("เปลี่ยนวิดีโอแนวนอน") },
+  video916: { choose: tx("เลือกวิดีโอแนวตั้ง"), change: tx("เปลี่ยนวิดีโอแนวตั้ง") },
+  subtitle: { choose: tx("เลือกไฟล์ซับ"), change: tx("เปลี่ยนไฟล์ซับ") },
+  cover: { choose: tx("เลือกภาพปก"), change: tx("เปลี่ยนภาพปก") },
+};
+
 export default function UploadField({
   kind,
   value,
@@ -208,7 +218,7 @@ export default function UploadField({
             htmlFor={inputId}
             className={`${btnSecondary} cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-peri-strong ${disabled ? "pointer-events-none opacity-60" : ""}`}
           >
-            {value ? tr("เปลี่ยนไฟล์") : tr("เลือกไฟล์")}
+            {tr(value ? BUTTON[kind].change : BUTTON[kind].choose)}
           </label>
           {value ? (
             <button type="button" className={btnDangerText} onClick={() => onChange("")}>

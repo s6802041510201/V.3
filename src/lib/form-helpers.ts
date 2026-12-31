@@ -5,8 +5,6 @@ export type FormIssue = { key: string; message: string };
 /** key ของแถวในฟอร์ม เรียงตาม "ลำดับในข้อมูลที่ส่ง" (หลังตัดแถวว่างทิ้งแล้ว) ใช้แปลง index ของ Zod กลับเป็นแถวที่ผู้ใช้เห็น */
 export type RowKeys = {
   chapters: string[];
-  checklist: string[];
-  quiz: { key: string; choices: string[] }[];
   sources: string[];
   contacts: string[];
 };
@@ -27,22 +25,6 @@ export function issueKey(path: ReadonlyArray<PropertyKey>, rk: RowKeys): string 
       const k = i === null ? undefined : rk.chapters[i];
       if (k === undefined) return "chapters";
       return `chapters.${k}.${p2 === "time_sec" ? "time" : "title"}`;
-    }
-    case "checklist": {
-      const k = i === null ? undefined : rk.checklist[i];
-      return k === undefined ? "checklist" : `checklist.${k}.text`;
-    }
-    case "quiz": {
-      const q = i === null ? undefined : rk.quiz[i];
-      if (!q) return "quiz";
-      if (p2 === "question") return `quiz.${q.key}.question`;
-      if (p2 === "explanation") return `quiz.${q.key}.explanation`;
-      if (p2 === "choices") {
-        const j = typeof path[3] === "number" ? path[3] : null;
-        const c = j === null ? undefined : q.choices[j];
-        return c === undefined ? `quiz.${q.key}.choices` : `quiz.${q.key}.choice.${c}`;
-      }
-      return `quiz.${q.key}.answer`; // answer และ refine ระดับข้อ
     }
     case "sources":
     case "contacts": {

@@ -7,7 +7,7 @@ const dots = (color: string, size = 26, r = 1.3) => ({
   backgroundSize: `${size}px ${size}px`,
 });
 
-/** ลวดลายหลังฮีโร่หน้าแรก: แสงฟุ้ง + จุดไข่ปลา + เส้นทางด่านที่มีจุดแวะ + รูปทรงลอยเบา ๆ */
+/** ลวดลายหลังฮีโร่หน้าแรก: แสงฟุ้ง + จุดไข่ปลา + รูปทรงลอยเบา ๆ */
 export function HeroArt() {
   return (
     <div aria-hidden="true" className="decor pointer-events-none absolute inset-0 overflow-hidden">
@@ -21,37 +21,6 @@ export function HeroArt() {
           WebkitMaskImage: "linear-gradient(to left, #000 0%, transparent 75%)",
         }}
       />
-      <svg
-        viewBox="0 0 520 420"
-        className="absolute top-1/2 right-0 hidden w-[46rem] max-w-none -translate-y-1/2 md:block"
-        fill="none"
-      >
-        <path
-          d="M10 370 C 120 390, 150 250, 260 272 S 400 130, 506 66"
-          stroke="rgba(255,255,255,0.4)"
-          strokeWidth="2"
-          strokeDasharray="6 9"
-          strokeLinecap="round"
-        />
-        {[
-          [60, 352],
-          [165, 296],
-          [262, 270],
-          [352, 206],
-          [438, 120],
-        ].map(([cx, cy], i) => (
-          <circle
-            key={i}
-            cx={cx}
-            cy={cy}
-            r={i === 2 ? 11 : 8}
-            fill={i === 2 ? "#e8622c" : "var(--color-band)"}
-            stroke={i === 2 ? "#ffd2bd" : "rgba(255,255,255,0.7)"}
-            strokeWidth="2"
-          />
-        ))}
-        <path d="M506 66 V28 L534 40 L506 52" fill="#3fc6ff" stroke="#3fc6ff" strokeWidth="2" strokeLinejoin="round" />
-      </svg>
       <span className="float-slow absolute top-[7%] left-[52%] size-10 rounded-full border-2 border-cyan/60" />
       <span className="float-slower absolute top-[12%] left-[44%] size-5 rotate-12 rounded-sm bg-orange/85" />
       <span className="float-slow absolute bottom-[14%] left-[40%] size-3.5 rounded-full bg-cyan/80" />

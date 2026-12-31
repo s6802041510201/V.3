@@ -4,15 +4,17 @@
 // มือถือ: เรียงแนวนอนเลื่อนซ้ายขวาได้ (ซ่อนหัวข้อกลุ่ม)
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import type { NavIconName } from "@/components/admin/nav";
 
 import { useI18n } from "@/lib/i18n/client";
 export type NavLinkItem = { href: string; label: string; ready: boolean; icon: NavIconName; group: string | null };
 
-function Icon({ name }: { name: NavIconName }) {
+/** ไอคอนของแต่ละเมนู ใช้ทั้งในเมนูข้างและแถบหัวของหน้านั้น */
+export function NavIcon({ name, size = 22 }: { name: NavIconName; size?: number }) {
   const common = {
-    width: 20,
-    height: 20,
+    width: size,
+    height: size,
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: "currentColor",
@@ -80,6 +82,15 @@ function Icon({ name }: { name: NavIconName }) {
           <path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4" />
         </svg>
       );
+    case "qr":
+      return (
+        <svg {...common}>
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <path d="M14 14h3v3M21 14v3M14 21h3M21 21h-.01" />
+        </svg>
+      );
     case "history":
       return (
         <svg {...common}>
@@ -100,6 +111,14 @@ export default function NavLinks({ items }: { items: NavLinkItem[] }) {
     .filter((i) => i.ready && (pathname === i.href || pathname.startsWith(`${i.href}/`)))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
+  // มือถือ: เลื่อนแถบให้เห็นเมนูของหน้าที่เปิดอยู่
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = bar.current;
+    const link = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && link) nav.scrollLeft = link.offsetLeft - nav.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+  }, [active]);
+
   // จัดกลุ่มตามลำดับที่ปรากฏ
   const groups: { name: string | null; items: NavLinkItem[] }[] = [];
   for (const item of items) {
@@ -109,9 +128,9 @@ export default function NavLinks({ items }: { items: NavLinkItem[] }) {
   }
 
   return (
-    <nav aria-label={tr("เมนูหลังบ้าน")} className="flex gap-1 overflow-x-auto md:flex-col md:gap-6 md:overflow-visible">
+    <nav ref={bar} aria-label={tr("เมนูหลังบ้าน")} className="flex gap-1 overflow-x-auto md:flex-col md:gap-6 md:overflow-visible">
       {groups.map((g) => (
-        <div key={g.name ?? "top"} className="flex gap-1 md:flex-col">
+        <div key={g.name ?? "top"} className="flex shrink-0 gap-1 md:flex-col">
           {g.name ? (
             <p className="hidden px-3 pb-1 text-xs font-semibold tracking-wide text-muted md:block">{tr(g.name)}</p>
           ) : null}
@@ -121,10 +140,10 @@ export default function NavLinks({ items }: { items: NavLinkItem[] }) {
                 <span
                   key={item.href}
                   aria-disabled="true"
-                  className="flex min-h-11 shrink-0 items-center justify-between gap-3 rounded-md px-3 text-sm text-muted"
+                  className="flex min-h-11 shrink-0 items-center justify-between gap-3 rounded-md border-l-[3px] border-transparent px-3 text-sm text-muted"
                 >
                   <span className="flex items-center gap-3 whitespace-nowrap">
-                    <Icon name={item.icon} />
+                    <NavIcon name={item.icon} />
                     {tr(item.label)}
                   </span>
                   <span className="hidden shrink-0 whitespace-nowrap rounded bg-canvas px-2 py-0.5 text-xs md:inline">{tr("เร็ว ๆ นี้")}</span>
@@ -137,13 +156,13 @@ export default function NavLinks({ items }: { items: NavLinkItem[] }) {
                 key={item.href}
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex min-h-11 shrink-0 items-center gap-3 rounded-md border-l-[3px] px-3 text-sm transition-colors ${
+                className={`flex min-h-11 shrink-0 items-center gap-3 whitespace-nowrap rounded-md border-l-[3px] px-3 text-sm md:whitespace-normal transition-colors ${
                   isActive
-                    ? "border-orange bg-tint font-semibold text-navy"
+                    ? "nav-active font-semibold text-navy"
                     : "border-transparent font-medium text-ink hover:bg-canvas"
                 }`}
               >
-                <Icon name={item.icon} />
+                <NavIcon name={item.icon} />
                 {tr(item.label)}
               </Link>
             );

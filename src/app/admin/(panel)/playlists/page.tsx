@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getTr } from "@/lib/i18n/server";
 export async function generateMetadata() {
   const tr = await getTr();
-  return { title: tr("จัดการ Playlist | FRESHY QUEST") };
+  return { title: tr("จัดการ Playlist | รอบรู้ มจพ.") };
 }
 
 export default async function PlaylistsPage() {
@@ -44,6 +44,7 @@ export default async function PlaylistsPage() {
   return (
     <div>
       <AdminPageHeader
+        icon="playlist"
         title={tr("จัดการ Playlist")}
         description={tr("จัดกลุ่มและเรียงลำดับหัวข้อ เลือกชุดที่แสดงบนหน้าแรกได้หนึ่งชุด")}
       />

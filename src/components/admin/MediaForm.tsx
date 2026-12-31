@@ -1,13 +1,14 @@
 "use client";
 
 // ฟอร์มเพิ่ม/แก้ไขสื่อ (F02 + ปรับ UX)
-// - เนื้อหาเสริม (บท, เช็กลิสต์, แบบฝึก, แหล่งข้อมูล, ช่องทางติดต่อ) เป็น "แถวที่กดเพิ่ม/ลบ/ลากจัดลำดับได้" ไม่ต้องพิมพ์ JSON
+// - เนื้อหาเสริม (บท, แหล่งข้อมูล, ช่องทางติดต่อ) เป็น "แถวที่กดเพิ่ม/ลบ/ลากจัดลำดับได้" ไม่ต้องพิมพ์ JSON
 // - ตรวจข้อมูลในฟอร์มก่อนส่ง: ขึ้นข้อความใต้ช่องที่ผิด + สรุปด้านบน (กดแล้วกระโดดไปช่องนั้น)
 // - เตือนก่อนออกจากหน้าเมื่อมีการแก้ไขที่ยังไม่บันทึก (ครอบคลุมลิงก์ภายในเว็บ ปิด/รีเฟรชแท็บ; ปุ่มย้อนกลับของเบราว์เซอร์ยังไม่ครอบคลุม)
 // - ส่วนเผยแพร่/ตั้งเวลาแสดงเฉพาะ Admin (Teacher บันทึกได้แต่ฉบับร่าง) ฝั่งเซิร์ฟเวอร์และฐานข้อมูลบังคับซ้ำ
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import ClipField, { FilePanel } from "@/components/admin/ClipField";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import ReorderList from "@/components/admin/ReorderList";
 import { useToast } from "@/components/admin/ToastProvider";
@@ -22,15 +23,14 @@ import {
   inputClass,
   labelClass,
 } from "@/components/ui/styles";
+import { AUTO_COVER_RE, type ClipRow } from "@/lib/clips";
 import { dedupeIssues, type FormIssue, issueKey, sortChaptersByTime } from "@/lib/form-helpers";
-import { formatDuration, parseDuration } from "@/lib/format";
+import { formatDateTime, formatDuration, parseDuration } from "@/lib/format";
 import {
   buildPayload,
-  CHOICE_IDS,
   type FormState,
   type MediaFormInitial,
   newId,
-  newQuestion,
   snapshot,
   toFormState,
 } from "@/lib/media-form";
@@ -47,10 +47,8 @@ const dangerBtn = btnDangerText;
 // ลำดับส่วนของฟอร์ม (ใช้ทำเลขกำกับและสารบัญด้านข้าง) ต้องตรงกับ id ของ <Section> ด้านล่าง
 const FORM_SECTIONS = [
   { id: "sec-main", title: tx("ข้อมูลหลัก") },
-  { id: "sec-files", title: tx("ไฟล์") },
+  { id: "sec-files", title: tx("คลิปและไฟล์") },
   { id: "sec-chapters", title: tx("บท (Chapters)") },
-  { id: "sec-checklist", title: tx("เช็กลิสต์ของหัวข้อ") },
-  { id: "sec-quiz", title: tx("แบบฝึก") },
   { id: "sec-sources", title: tx("แหล่งข้อมูลทางการ") },
   { id: "sec-contacts", title: tx("ช่องทางติดต่อ") },
   { id: "sec-publish", title: tx("การเผยแพร่") },
@@ -103,8 +101,6 @@ function sectionFor(key: string): string | null {
     case "duration":
       return "sec-files";
     case "chapters":
-    case "checklist":
-    case "quiz":
     case "sources":
     case "contacts":
       return `sec-${head}`;
@@ -125,14 +121,20 @@ export default function MediaForm({
   mode,
   initial,
   canPublish,
+  clips,
 }: {
   mode: "create" | "edit";
   initial: MediaFormInitial;
   canPublish: boolean; // true = Admin
+  /** คลิปของหัวข้อนี้และคลิปที่ยังว่าง null = ยังไม่ได้รัน clips.sql */
+  clips: { current: ClipRow | null; unused: ClipRow[] } | null;
 }) {
-  const { tr } = useI18n();
+  const { tr, lang } = useI18n();
   const router = useRouter();
   const { toast } = useToast();
+  const [clip, setClip] = useState<ClipRow | null>(clips?.current ?? null);
+  // มีคนอื่นบันทึกหัวข้อนี้หลังจากที่เปิดหน้านี้
+  const [clash, setClash] = useState<{ by: string | null; at: string; next?: "clip" } | null>(null);
 
   const [f, setF] = useState<FormState>(() => toFormState(initial));
   const [baseSnap] = useState(() => snapshot(toFormState(initial)));
@@ -248,41 +250,6 @@ export default function MediaForm({
     set({ chapters: [...f.chapters, { key, time: "", title: "" }] });
   }
 
-  // ---- เช็กลิสต์ ----
-  function addChecklist() {
-    const id = newId();
-    focusNextRef.current = `f-checklist.${id}.text`;
-    set({ checklist: [...f.checklist, { id, text: "" }] });
-  }
-
-  // ---- แบบฝึก ----
-  function addQuestion() {
-    if (f.quiz.length >= 3) return;
-    const q = newQuestion();
-    focusNextRef.current = `f-quiz.${q.id}.question`;
-    set({ quiz: [...f.quiz, q] });
-  }
-  function addChoice(qid: string) {
-    set({
-      quiz: f.quiz.map((q) => {
-        if (q.id !== qid || q.choices.length >= 4) return q;
-        const id = CHOICE_IDS.find((c) => !q.choices.some((x) => x.id === c)) ?? newId();
-        focusNextRef.current = `f-quiz.${qid}.choice.${id}`;
-        return { ...q, choices: [...q.choices, { id, text: "" }] };
-      }),
-    });
-  }
-  function removeChoice(qid: string, cid: string) {
-    set({
-      quiz: f.quiz.map((q) => {
-        if (q.id !== qid || q.choices.length <= 3) return q;
-        const choices = q.choices.filter((c) => c.id !== cid);
-        const answer = choices.some((c) => c.id === q.answer) ? q.answer : choices[0].id;
-        return { ...q, choices, answer };
-      }),
-    });
-  }
-
   // ---- แหล่งข้อมูล / ช่องทางติดต่อ ----
   function addSource() {
     const key = newId();
@@ -303,9 +270,32 @@ export default function MediaForm({
     set({ duration: formatDuration(meta.durationSec) }, "duration");
   }
 
-  async function save() {
+  /**
+   * หัวข้อที่เผยแพร่อยู่ต้องมีอะไรให้ดูเสมอ: ถ้าคลิปยังไม่เคยบันทึกและเพิ่งเอา MP4 ออก ให้คง MP4 เดิมไว้ก่อน
+   * (ไม่อย่างนั้นบันทึกหัวข้อไม่ได้ และเข้าไปกด "บันทึกคลิป" ก็ไม่ได้)
+   */
+  function keepMp4(next: ClipRow): Partial<FormState> {
+    if (f.action === "draft" || next.published_path || f.video169 || f.video916) return {};
+    return { video169: initial.video_169_path ?? "", video916: initial.video_916_path ?? "" };
+  }
+
+  /** ใส่คลิปแล้วบันทึกหัวข้อ และไปหน้าแก้คลิปต่อเลย (ภาพปกที่คนเลือกเองไม่เปลี่ยน) */
+  function applyClip(next: ClipRow, cover: string | null) {
+    const patch: Partial<FormState> = {
+      clipId: next.id,
+      duration: formatDuration(next.duration_sec),
+      ...keepMp4(next),
+      ...(cover && (!f.cover || AUTO_COVER_RE.test(f.cover)) ? { cover } : {}),
+    };
+    setClip(next);
+    set(patch, "video", "duration");
+    void save("clip", undefined, patch);
+  }
+
+  /** next = "clip" ไปหน้าแก้คลิปต่อ · over = เวลาของฉบับที่ยอมให้ทับ · patch = ค่าที่เพิ่งเปลี่ยนและยังไม่อยู่ใน f */
+  async function save(next?: "clip", over?: string, patch?: Partial<FormState>) {
     if (saving) return;
-    const { payload, rk, issues: clientIssues } = buildPayload(f, canPublish);
+    const { payload, rk, issues: clientIssues } = buildPayload({ ...f, ...patch }, canPublish, !!clips);
     const parsed = mediaInputSchema.safeParse(payload);
     const zodIssues: FormIssue[] = parsed.success
       ? []
@@ -322,9 +312,13 @@ export default function MediaForm({
       const res = await fetch(mode === "create" ? "/api/admin/media" : `/api/admin/media/${initial.id}`, {
         method: mode === "create" ? "POST" : "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, expected_updated_at: over ?? initial.updated_at }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string; field?: string };
+      const data = (await res.json().catch(() => ({}))) as { error?: string; field?: string; id?: string; conflict?: boolean; by?: string | null; updated_at?: string };
+      if (data.conflict && data.updated_at) {
+        setClash({ by: data.by ?? null, at: data.updated_at, next });
+        return;
+      }
       if (!res.ok) {
         const message = data.error ?? tr("บันทึกไม่สำเร็จ กรุณาลองใหม่");
         showIssues([{ key: data.field ?? "form", message }]);
@@ -333,7 +327,7 @@ export default function MediaForm({
       }
       allowLeaveRef.current = true; // บันทึกแล้ว ไม่ต้องเตือนตอนพากลับรายการ
       toast(mode === "create" ? tr("เพิ่มสื่อแล้ว") : tr("บันทึกการแก้ไขแล้ว"));
-      router.push("/admin/media");
+      router.push(next === "clip" ? `/admin/media/${data.id ?? initial.id}/clip` : "/admin/media");
       router.refresh();
     } catch {
       const message = tr("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่");
@@ -435,7 +429,7 @@ export default function MediaForm({
               className={ic("slug")}
             />
             {err("slug")}
-            <p className={hintClass}>{tr("ภาษาอังกฤษพิมพ์เล็ก ตัวเลข และขีดกลาง ลิงก์จะเป็น /quest/ชื่อนี้")}</p>
+            <p className={hintClass}>{tr("ภาษาอังกฤษพิมพ์เล็ก ตัวเลข และขีดกลาง ลิงก์จะเป็น /topic/ชื่อนี้")}</p>
           </div>
         </div>
         <div>
@@ -481,14 +475,45 @@ export default function MediaForm({
       {/* ไฟล์ */}
       <Section
         id="sec-files"
-        title={tr("ไฟล์")}
-        hint={tr("อัปโหลดตรงจากหน้านี้ ต้องกรอกหมายเลขหัวข้อและ Slug ก่อน ระบบใช้ตั้งชื่อไฟล์ให้อัตโนมัติ (เช่น videos/EP01_icit_169_v1.mp4) ไฟล์ใหม่จะได้เลขเวอร์ชันเพิ่มขึ้นเสมอ ไม่เขียนทับไฟล์เดิม")}
+        title={tr("คลิปและไฟล์")}
       >
         {err("video") ? (
           <p id="f-video-err" className="rounded-lg bg-red/10 px-3 py-2 text-sm text-red-strong">
             {errors.video}
           </p>
         ) : null}
+        {clip?.published_path || f.video169 || f.video916 ? (
+          <p className="text-sm text-muted">{tr("หัวข้อนี้แสดงได้ทีละแบบ ถ้ามีทั้งสองแบบ นักศึกษาจะเห็นคลิป .html ที่บันทึกแล้ว")}</p>
+        ) : (
+          <p role="note" className="rounded-lg border-[1.5px] border-orange-strong p-3 text-sm text-ink">
+            {clip ? tr("ตอนนี้ยังไม่มีคลิปให้นักศึกษาดู เข้าไปกด “บันทึกคลิป” ก่อน") : tr("ตอนนี้ยังไม่มีคลิปให้นักศึกษาดู ใส่ไฟล์ .html หรือ .mp4 อย่างใดอย่างหนึ่ง")}
+          </p>
+        )}
+        {clips ? (
+          <ClipField
+            clip={clip}
+            unused={clips.unused.filter((c) => c.id !== clip?.id)}
+            cover={f.cover}
+            title={f.title}
+            slug={f.slug}
+            mp4={!!(f.video169 || f.video916)}
+            mustBeReady={f.action !== "draft" && !f.video169 && !f.video916}
+            busy={saving}
+            onUse={applyClip}
+            onEdit={() => (dirty || mode === "create" ? void save("clip", undefined, clip ? keepMp4(clip) : {}) : router.push(`/admin/media/${initial.id}/clip`))}
+            onRemove={() => {
+              setClip(null);
+              set({ clipId: null });
+              toast(tr("กด “บันทึก” ด้านล่างเพื่อยืนยัน"), "info");
+            }}
+          />
+        ) : (
+          <p role="note" className="rounded-lg border-[1.5px] border-orange-strong p-4 text-sm text-ink">
+            {tr("ต้องรันไฟล์ supabase/patches/clips.sql ฉบับล่าสุดใน Supabase ก่อน จึงจะใช้คลิปที่แก้ได้ ระหว่างนี้ใช้วิดีโอ .mp4 ได้ตามปกติ")}
+          </p>
+        )}
+        <FilePanel title={tr("วิดีโอ .mp4")} tag={tr("เล่นได้อย่างเดียว แก้ข้างในไม่ได้")} active={!clip?.published_path && !!(f.video169 || f.video916)}>
+          <p className="mb-3 text-sm text-muted">{tr("กรอกหมายเลขหัวข้อและ Slug ก่อนอัปโหลด ระบบใช้ตั้งชื่อไฟล์ให้")}</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <UploadField
             kind="video169"
@@ -513,6 +538,9 @@ export default function MediaForm({
             episodeNo={episodeNoNumber}
             slug={f.slug}
           />
+        </div>
+        </FilePanel>
+        <div className="grid gap-4 sm:grid-cols-2">
           <UploadField
             kind="cover"
             value={f.cover}
@@ -533,7 +561,7 @@ export default function MediaForm({
             className={ic("duration")}
           />
           {err("duration")}
-          <p className={hintClass}>{tr("เติมให้อัตโนมัติเมื่ออัปโหลดวิดีโอ แก้เองได้")}</p>
+          <p className={hintClass}>{tr("เติมให้อัตโนมัติเมื่อใส่คลิปหรือวิดีโอ แก้เองได้")}</p>
         </div>
       </Section>
 
@@ -543,6 +571,7 @@ export default function MediaForm({
         title={tr("บท (Chapters)")}
         hint={tr("จุดกระโดดในวิดีโอ ระบบเรียงตามเวลาให้ตอนบันทึก (ไม่ต้องลากจัดลำดับ) หรือกด “เรียงตามเวลา” เพื่อดูผลก่อน")}
       >
+        {clip ? <p className="text-sm text-muted">{tr("ถ้าในคลิป .html มีชื่อบทอยู่แล้ว เว็บจะใช้ของคลิป ถ้าไม่มีจะใช้บทด้านล่าง")}</p> : null}
         {err("chapters")}
         {f.chapters.map((c, i) => (
           <div key={c.key}>
@@ -613,186 +642,6 @@ export default function MediaForm({
             </button>
           ) : null}
         </div>
-      </Section>
-
-      {/* เช็กลิสต์ */}
-      <Section
-        id="sec-checklist"
-        title={tr("เช็กลิสต์ของหัวข้อ")}
-        hint={tr("รายการที่นักศึกษาติ๊กเมื่อทำเสร็จ ลากหรือกดลูกศรเพื่อสลับลำดับได้ (ความคืบหน้าของนักศึกษาจำจากรหัสของแต่ละข้อ ไม่ใช่ลำดับ) แต่หลังเผยแพร่แล้วไม่ควรลบข้อเดิมทิ้ง")}
-      >
-        {err("checklist")}
-        <ReorderList
-          items={f.checklist}
-          getKey={(c) => c.id}
-          onChange={(next) => set({ checklist: next })}
-          label={(i) => tr("เช็กลิสต์ข้อ {v1}", { v1: i + 1 })}
-        >
-          {(c, i) => (
-            <div>
-              <div className="flex gap-2">
-                <input
-                  {...fp(`checklist.${c.id}.text`)}
-                  aria-label={tr("เช็กลิสต์ข้อ {v1}", { v1: i + 1 })}
-                  value={c.text}
-                  onChange={(e) =>
-                    set(
-                      { checklist: mapRows(f.checklist, (r) => r.id === c.id, { text: e.target.value }) },
-                      `checklist.${c.id}.text`,
-                    )
-                  }
-                  placeholder={tr("เช่น เปิดบัญชีที่ account.kmutnb.ac.th")}
-                  className={ic(`checklist.${c.id}.text`)}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearKeys(`checklist.${c.id}.text`);
-                    set({ checklist: f.checklist.filter((r) => r.id !== c.id) });
-                  }}
-                  aria-label={tr("ลบเช็กลิสต์ข้อ {v1}", { v1: i + 1 })}
-                  className={dangerBtn}
-                >
-                  {tr("ลบ")}
-                </button>
-              </div>
-              {err(`checklist.${c.id}.text`)}
-            </div>
-          )}
-        </ReorderList>
-        <button type="button" onClick={addChecklist} className={smallBtn}>
-          {tr("+ เพิ่มข้อ")}
-        </button>
-      </Section>
-
-      {/* แบบฝึก */}
-      <Section
-        id="sec-quiz"
-        title={tr("แบบฝึก")}
-        hint={tr("สูงสุด 3 ข้อ ข้อละ 3–4 ตัวเลือก เลือกวงกลมหน้าตัวเลือกที่ถูก (นักศึกษาเห็นเฉลยได้ ไม่ใช่ข้อสอบวิจัย)")}
-      >
-        {err("quiz")}
-        <ReorderList
-          items={f.quiz}
-          getKey={(q) => q.id}
-          onChange={(next) => set({ quiz: next })}
-          label={(i) => tr("แบบฝึกข้อ {v1}", { v1: i + 1 })}
-        >
-          {(q, qi) => (
-            <div className="space-y-3 rounded-lg border border-line bg-canvas p-4">
-              <div className="flex items-center justify-between">
-                <p className="font-heading text-navy">{tr("ข้อ {v1}", { v1: qi + 1 })}</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearKeys(
-                      `quiz.${q.id}.question`,
-                      `quiz.${q.id}.answer`,
-                      `quiz.${q.id}.choices`,
-                      `quiz.${q.id}.explanation`,
-                      ...q.choices.map((c) => `quiz.${q.id}.choice.${c.id}`),
-                    );
-                    set({ quiz: f.quiz.filter((r) => r.id !== q.id) });
-                  }}
-                  className={dangerBtn}
-                >
-                  {tr("ลบข้อนี้")}
-                </button>
-              </div>
-              <div>
-                <input
-                  {...fp(`quiz.${q.id}.question`)}
-                  aria-label={tr("คำถามข้อ {v1}", { v1: qi + 1 })}
-                  value={q.question}
-                  onChange={(e) =>
-                    set(
-                      { quiz: mapRows(f.quiz, (r) => r.id === q.id, { question: e.target.value }) },
-                      `quiz.${q.id}.question`,
-                    )
-                  }
-                  placeholder={tr("คำถาม")}
-                  className={ic(`quiz.${q.id}.question`)}
-                />
-                {err(`quiz.${q.id}.question`)}
-              </div>
-              {err(`quiz.${q.id}.choices`)}
-              {q.choices.map((c, ci) => (
-                <div key={c.id}>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      name={`answer-${q.id}`}
-                      checked={q.answer === c.id}
-                      onChange={() =>
-                        set(
-                          { quiz: mapRows(f.quiz, (r) => r.id === q.id, { answer: c.id }) },
-                          `quiz.${q.id}.answer`,
-                        )
-                      }
-                      aria-label={tr("ตั้งตัวเลือกที่ {v1} เป็นข้อที่ถูก", { v1: ci + 1 })}
-                      className="size-5 shrink-0 accent-navy"
-                    />
-                    <input
-                      {...fp(`quiz.${q.id}.choice.${c.id}`)}
-                      aria-label={tr("ข้อ {v1} ตัวเลือกที่ {v2}", { v1: qi + 1, v2: ci + 1 })}
-                      value={c.text}
-                      onChange={(e) =>
-                        set(
-                          {
-                            quiz: mapRows(f.quiz, (r) => r.id === q.id, {
-                              choices: mapRows(q.choices, (x) => x.id === c.id, { text: e.target.value }),
-                            }),
-                          },
-                          `quiz.${q.id}.choice.${c.id}`,
-                        )
-                      }
-                      placeholder={tr("ตัวเลือกที่ {v1}", { v1: ci + 1 })}
-                      className={ic(`quiz.${q.id}.choice.${c.id}`)}
-                    />
-                    {q.choices.length > 3 ? (
-                      <button
-                        type="button"
-                        onClick={() => removeChoice(q.id, c.id)}
-                        aria-label={tr("ลบตัวเลือกที่ {v1} ของข้อ {v2}", { v1: ci + 1, v2: qi + 1 })}
-                        className={dangerBtn}
-                      >
-                        {tr("ลบ")}
-                      </button>
-                    ) : null}
-                  </div>
-                  {err(`quiz.${q.id}.choice.${c.id}`)}
-                </div>
-              ))}
-              {err(`quiz.${q.id}.answer`)}
-              {q.choices.length < 4 ? (
-                <button type="button" onClick={() => addChoice(q.id)} className={smallBtn}>
-                  {tr("+ เพิ่มตัวเลือก")}
-                </button>
-              ) : null}
-              <div>
-                <input
-                  {...fp(`quiz.${q.id}.explanation`)}
-                  aria-label={tr("คำอธิบายข้อ {v1}", { v1: qi + 1 })}
-                  value={q.explanation}
-                  onChange={(e) =>
-                    set(
-                      { quiz: mapRows(f.quiz, (r) => r.id === q.id, { explanation: e.target.value }) },
-                      `quiz.${q.id}.explanation`,
-                    )
-                  }
-                  placeholder={tr("คำอธิบายเฉลย (ไม่บังคับ)")}
-                  className={ic(`quiz.${q.id}.explanation`)}
-                />
-                {err(`quiz.${q.id}.explanation`)}
-              </div>
-            </div>
-          )}
-        </ReorderList>
-        {f.quiz.length < 3 ? (
-          <button type="button" onClick={addQuestion} className={smallBtn}>
-            {tr("+ เพิ่มคำถาม")}
-          </button>
-        ) : null}
       </Section>
 
       {/* แหล่งข้อมูล */}
@@ -1031,6 +880,23 @@ export default function MediaForm({
           if (to) router.push(to);
         }}
         onCancel={() => setLeaveTo(null)}
+      />
+      <ConfirmDialog
+        open={clash !== null}
+        title={tr("มีคนบันทึกหัวข้อนี้ไปก่อนแล้ว")}
+        message={tr("{name} บันทึกเมื่อ {time} หลังจากที่คุณเปิดหน้านี้ ถ้าบันทึกทับ สิ่งที่เขาแก้จะหาย ถ้าไม่แน่ใจ ให้กดยังไม่บันทึก แล้วเปิดหัวข้อนี้ในแท็บใหม่เพื่อเทียบก่อน", {
+          name: clash?.by ?? tr("คนอื่น"),
+          time: formatDateTime(clash?.at ?? null, lang),
+        })}
+        confirmLabel={tr("บันทึกทับ")}
+        cancelLabel={tr("ยังไม่บันทึก")}
+        danger
+        onConfirm={() => {
+          const c = clash;
+          setClash(null);
+          if (c) void save(c.next, c.at);
+        }}
+        onCancel={() => setClash(null)}
       />
       </div>
     </form>

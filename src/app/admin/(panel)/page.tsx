@@ -1,175 +1,176 @@
+// แดชบอร์ด: ตัวเลขสรุป (กดไปดูรายการได้) · ฉบับร่าง · การแก้ไขล่าสุด
 import Link from "next/link";
-import AdminPageHeader from "@/components/admin/PageHeader";
-import { badgeClass, btnPrimary, btnSecondary, cardClass } from "@/components/ui/styles";
+import HistoryItem from "@/components/admin/HistoryItem";
+import DashboardHero from "@/components/admin/DashboardHero";
+import Icon, { type IconName } from "@/components/ui/Icon";
+import { btnSmall, cardClass } from "@/components/ui/styles";
 import { requireProfile } from "@/lib/auth";
-import { formatDateTime, LIVE_STATE_CLASS, LIVE_STATE_LABEL, type LiveState } from "@/lib/format";
-import { can, ROLE_LABEL } from "@/lib/permissions";
+import { staffName } from "@/lib/clips-admin";
+import { type DashRow, watchable } from "@/lib/dashboard";
+import { nowInThailand } from "@/lib/format";
+import type { HistoryEvent } from "@/lib/history";
+import { fetchHistory } from "@/lib/history-server";
+import { getLang, getTr } from "@/lib/i18n/server";
+import { tx } from "@/lib/i18n/tr";
+import { can } from "@/lib/permissions";
+import { publicUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 
-import { getLang, getTr } from "@/lib/i18n/server";
 export async function generateMetadata() {
   const tr = await getTr();
-  return { title: tr("แดชบอร์ด | FRESHY QUEST") };
+  return { title: tr("แดชบอร์ด | รอบรู้ มจพ.") };
 }
 
-type Row = { id: string; episode_no: number; title: string; live_state: LiveState; updated_at: string };
+function Empty({ icon, children }: { icon: IconName; children: React.ReactNode }) {
+  return (
+    <div className="px-6 py-10 text-center text-muted">
+      <span className="empty-icon">
+        <Icon name={icon} size={30} />
+      </span>
+      <p>{children}</p>
+    </div>
+  );
+}
 
-// แดชบอร์ด: ตัวเลขสรุปตามสถานะ · งานที่ควรทำต่อ · สื่อที่แก้ไขล่าสุด · สิทธิ์ของบัญชี
-export default async function DashboardPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ denied?: string }>;
-}) {
-  const tr = await getTr();
-  const lang = await getLang();
-  const profile = await requireProfile();
-  const { denied } = await searchParams;
+const DRAFTS = 4;
+const EVENTS = 3;
 
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("media_with_state")
-    .select("id, episode_no, title, live_state, updated_at")
-    .is("deleted_at", null)
-    .returns<Row[]>();
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
+  const [tr, lang, profile, { denied }, supabase] = await Promise.all([getTr(), getLang(), requireProfile(), searchParams, createClient()]);
+  const seesHistory = can(profile.role, "audit.view");
 
+  const [{ data, error }, history] = await Promise.all([
+    supabase.from("media_with_state").select("*").is("deleted_at", null).order("updated_at", { ascending: false }).returns<DashRow[]>(),
+    seesHistory ? fetchHistory(supabase, { limit: 40, tables: ["media", "clips", "playlists", "faqs"] }) : null,
+  ]);
   const rows = data ?? [];
-  const count = (s: LiveState) => rows.filter((r) => r.live_state === s).length;
-  const recent = [...rows].sort((a, b) => (b.updated_at ?? "").localeCompare(a.updated_at ?? "")).slice(0, 5);
-  const drafts = count("draft");
-  const canPublish = can(profile.role, "media.publish");
+  const clipIds = rows.flatMap((r) => (r.clip_id ? [r.clip_id] : []));
+  const { data: clips } = clipIds.length ? await supabase.from("clips").select("id").in("id", clipIds).not("published_path", "is", null) : { data: [] };
+  const saved = new Set((clips ?? []).map((c) => String(c.id)));
 
-  const stats: { label: string; hint: string; value: number; top: string; dot: string; num: string }[] = [
-    { label: tr("สื่อทั้งหมด"), hint: tr("ทุกสถานะรวมกัน (ไม่นับถังขยะ)"), value: rows.length, top: "border-t-navy", dot: "bg-navy", num: "text-navy" },
-    { label: tr("เผยแพร่อยู่"), hint: tr("นักศึกษาเห็นแล้ว"), value: count("live"), top: "border-t-teal-strong", dot: "bg-teal-strong", num: "text-teal-strong" },
-    { label: tr("ตั้งเวลาไว้"), hint: tr("รอถึงเวลาแล้วเผยแพร่เอง"), value: count("scheduled"), top: "border-t-peri-strong", dot: "bg-peri-strong", num: "text-peri-strong" },
-    { label: tr("ฉบับร่าง"), hint: tr("ยังไม่เผยแพร่ นักศึกษายังไม่เห็น"), value: drafts, top: "border-t-amber", dot: "bg-amber", num: "text-amber-strong" },
+  const live = rows.filter((r) => r.live_state === "live");
+  const drafts = rows.filter((r) => r.live_state === "draft");
+  const noClip = can(profile.role, "media.publish") ? live.filter((r) => !watchable(r, saved)) : [];
+  const stats: { label: string; value: number; href: string; icon: IconName; tone: "green" | "orange" | "blue" | "purple" }[] = [
+    { label: tr("เผยแพร่อยู่"), value: live.length, href: "/admin/media?state=live", icon: "published", tone: "green" },
+    { label: tr("ฉบับร่าง"), value: drafts.length, href: "/admin/media?state=draft", icon: "draft", tone: "orange" },
+    { label: tr("ตั้งเวลาไว้"), value: rows.filter((r) => r.live_state === "scheduled").length, href: "/admin/media?state=scheduled", icon: "clock", tone: "blue" },
+    { label: tr("สื่อทั้งหมด"), value: rows.length, href: "/admin/media", icon: "stack", tone: "purple" },
   ];
 
+  // Teacher อ่านประวัติของคนอื่นไม่ได้ จึงแสดงการแก้ไขล่าสุดของแต่ละหัวข้อแทน
+  const people = history?.people ?? new Map(await Promise.all([...new Set(rows.slice(0, EVENTS).flatMap((r) => r.updated_by ?? []))].map(async (id) => [id, (await staffName(supabase, id)) ?? ""] as const)));
+  const events: HistoryEvent[] =
+    history?.events.slice(0, EVENTS) ??
+    rows.slice(0, EVENTS).map((r, i) => ({ id: i, at: r.updated_at, actorId: r.updated_by, verb: tx("แก้ไข"), tone: "edit", target: r.title, mediaId: r.id, changes: [] }));
+
   return (
-    <div>
-      <AdminPageHeader
+    <div className="space-y-6">
+      <DashboardHero
         title={tr("แดชบอร์ด")}
-        description={tr("สวัสดี {name} · สรุปภาพรวมสื่อและงานที่ควรทำต่อ", { name: profile.name })}
-        actions={
-          can(profile.role, "media.create") ? (
-            <Link href="/admin/media/new" className={btnPrimary}>
-              {tr("+ เพิ่มสื่อใหม่")}
-            </Link>
-          ) : null
-        }
+        lead={tr("ภาพรวมสื่อสำหรับนักศึกษาใหม่ มจพ.")}
+        asOf={tr("ข้อมูล ณ วันที่ {date} เวลา {time} น.", nowInThailand(lang))}
       />
 
       {denied ? (
-        <p role="alert" className="mb-6 rounded-md border border-orange/40 bg-orange/10 px-4 py-3 text-sm text-ink">
+        <p role="alert" className="rounded-md border border-orange/40 bg-orange/10 px-4 py-3 text-sm text-ink">
           {tr("บทบาทของคุณไม่มีสิทธิ์เข้าหน้านั้น")}
         </p>
       ) : null}
+      {error ? (
+        <p role="alert" className="rounded-lg bg-red/10 px-5 py-4 text-sm text-red-strong">
+          {tr("โหลดรายการไม่สำเร็จ กรุณาลองรีเฟรชหน้า")}
+        </p>
+      ) : null}
 
-      <section aria-label={tr("สรุปสื่อ")} className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <nav aria-label={tr("สรุปสื่อ")} className="stat-grid">
         {stats.map((s) => (
-          <div key={s.label} className={`rounded-lg border-[1.5px] border-t-[6px] border-edge bg-surface p-5 shadow-sm ${s.top}`}>
-            <p className="flex items-center gap-2 text-base font-semibold text-ink">
-              <span aria-hidden="true" className={`size-3 shrink-0 rounded-full ${s.dot}`} />
-              {s.label}
-            </p>
-            <p className={`mt-2 font-heading text-4xl leading-none ${s.num}`}>{s.value}</p>
-            <p className="mt-2 text-xs text-muted">{s.hint}</p>
-          </div>
+          <Link key={s.href} href={s.href} className={`stat-card stat-${s.tone}`}>
+            <span className="stat-icon">
+              <Icon name={s.icon} size={28} />
+            </span>
+            <span className="stat-text">
+              <span className="stat-value font-heading">{s.value}</span>
+              <span>{s.label}</span>
+            </span>
+            <Icon name="chevron" size={22} className="stat-arrow" />
+          </Link>
         ))}
-      </section>
+      </nav>
 
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1.6fr_1fr]">
-        <section aria-labelledby="recent-title" className={cardClass}>
-          <div className="card-head flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-            <h2 id="recent-title" className="text-lg">
-              {tr("สื่อที่แก้ไขล่าสุด")}
+      {noClip.map((r) => (
+        <div key={r.id} role="note" className="flex flex-wrap items-center gap-3 rounded-lg border-[1.5px] border-red-strong bg-surface px-5 py-3">
+          <p className="min-w-0 flex-1 basis-60 text-ink">{tr("“{title}” เผยแพร่อยู่ แต่ยังไม่มีคลิปให้นักศึกษาดู", { title: r.title })}</p>
+          <Link href={r.clip_id ? `/admin/media/${r.id}/clip` : `/admin/media/${r.id}#sec-files`} className={btnSmall}>
+            {r.clip_id ? tr("แก้ไขคลิป") : tr("ใส่คลิป")}
+          </Link>
+        </div>
+      ))}
+
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <section aria-labelledby="draft-title" className={cardClass}>
+          <div className="card-head flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+            <h2 id="draft-title" className="dash-title text-lg">
+              <Icon name="draft" size={24} />
+              {tr("ฉบับร่าง")}
             </h2>
-            <Link href="/admin/media" className="text-sm font-medium text-navy underline underline-offset-4 hover:text-orange-strong">
-              {tr("ดูทั้งหมด")}
-            </Link>
+            {drafts.length > DRAFTS ? (
+              <Link href="/admin/media?state=draft" className="dash-more text-sm font-medium">
+                {tr("ฉบับร่างทั้งหมด ({n})", { n: drafts.length })}
+                <Icon name="arrow" size={18} />
+              </Link>
+            ) : null}
           </div>
-          {recent.length === 0 ? (
-            <p className="px-6 py-10 text-center text-muted">{tr("ยังไม่มีสื่อ กด “+ เพิ่มสื่อใหม่” เพื่อเริ่มต้น")}</p>
-          ) : (
-            <ul>
-              {recent.map((m) => (
-                <li key={m.id} className="border-b border-line last:border-0">
-                  <Link
-                    href={`/admin/media/${m.id}`}
-                    className="flex flex-wrap items-center gap-x-4 gap-y-1 px-6 py-4 transition-colors hover:bg-canvas"
-                  >
-                    <span className="w-8 font-heading text-lg text-navy">{m.episode_no}</span>
-                    <span className="min-w-0 flex-1 font-medium text-ink">{m.title}</span>
-                    <span className={`${badgeClass} ${LIVE_STATE_CLASS[m.live_state]}`}>{tr(LIVE_STATE_LABEL[m.live_state])}</span>
-                    <span className="w-full text-sm text-muted sm:w-auto">{formatDateTime(m.updated_at, lang)}</span>
+          {drafts.length ? (
+            <ul className="divide-y divide-line">
+              {drafts.slice(0, DRAFTS).map((r) => (
+                <li key={r.id}>
+                  <Link href={`/admin/media/${r.id}`} className="group flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-canvas">
+                    <span className="flex aspect-video w-28 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#1f2b5c] font-heading text-2xl text-white">
+                      {r.cover_path ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- ภาพจาก Storage ภายนอก ไม่ต้องผ่าน next/image
+                        <img src={publicUrl(r.cover_path)} alt="" className="size-full object-cover" />
+                      ) : (
+                        r.episode_no
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium text-ink group-hover:underline group-hover:underline-offset-4">{r.title}</span>
+                      <span className="block text-sm text-muted">{watchable(r, saved) ? tr("มีคลิปแล้ว ยังไม่เผยแพร่") : tr("ยังไม่มีคลิป")}</span>
+                    </span>
+                    <Icon name="chevron" size={20} className="text-muted" />
                   </Link>
                 </li>
               ))}
             </ul>
+          ) : (
+            <Empty icon="draft">{rows.length ? tr("ไม่มีฉบับร่างค้างอยู่") : tr("ยังไม่มีสื่อ ไปที่เมนู “เพิ่มสื่อ” เพื่อเริ่มต้น")}</Empty>
           )}
         </section>
 
-        <div className="space-y-8">
-          <section aria-labelledby="todo-title" className={`${cardClass} p-6`}>
-            <div className="card-head -mx-6 -mt-6 px-6 py-4">
-              <h2 id="todo-title" className="text-lg">
-                {tr("งานที่ควรทำต่อ")}
-              </h2>
-            </div>
-            {drafts > 0 ? (
-              <>
-                <p className="mt-3 text-muted">
-                  {canPublish
-                    ? tr("มีฉบับร่าง {drafts} รายการ รอตรวจและเผยแพร่", { drafts })
-                    : tr("มีฉบับร่าง {drafts} รายการ แก้ไขต่อได้ เมื่อพร้อมให้แจ้ง Admin เป็นผู้เผยแพร่", { drafts })}
-                </p>
-                <Link href="/admin/media?state=draft" className={`${btnSecondary} mt-4`}>
-                  {tr("ดูฉบับร่าง")}
-                </Link>
-              </>
-            ) : (
-              <p className="mt-3 text-muted">{tr("ไม่มีฉบับร่างค้างอยู่ ตอนนี้ไม่มีงานที่ต้องทำต่อ")}</p>
-            )}
-          </section>
-
-          <section aria-labelledby="perm-title" className={`${cardClass} p-6`}>
-            <div className="card-head -mx-6 -mt-6 px-6 py-4">
-              <h2 id="perm-title" className="text-lg">
-                {tr("สิทธิ์ของบัญชีนี้")}
-              </h2>
-            </div>
-            <p className="mt-4 text-sm text-muted">{tr(ROLE_LABEL[profile.role])}</p>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              {(
-                [
-                  [tr("เพิ่ม/แก้ไขสื่อ"), "media.create"],
-                  [tr("เผยแพร่/ตั้งเวลา"), "media.publish"],
-                  [tr("ลบและกู้คืนสื่อ"), "media.delete"],
-                  [tr("จัดการ Playlist"), "playlists.manage"],
-                  [tr("จัดการผู้ใช้"), "users.manage"],
-                  [tr("ดูสถิติ"), "stats.view"],
-                ] as const
-              ).map(([label, perm]) => {
-                const allowed = can(profile.role, perm);
-                return (
-                  <li key={perm} className="flex items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className={`inline-flex size-5 shrink-0 items-center justify-center rounded text-xs font-bold ${
-                        allowed ? "bg-teal-deep text-white" : "bg-line text-muted"
-                      }`}
-                    >
-                      {allowed ? "✓" : "–"}
-                    </span>
-                    <span className={allowed ? "text-ink" : "text-muted"}>
-                      {label} <span className="sr-only">{allowed ? tr("ทำได้") : tr("ทำไม่ได้")}</span>
-                    </span>
-                  </li>
-                );
-              })}
+        <section aria-labelledby="recent-title" className={cardClass}>
+          <div className="card-head flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+            <h2 id="recent-title" className="dash-title text-lg">
+              <Icon name="history" size={24} />
+              {tr("การแก้ไขล่าสุด")}
+            </h2>
+            {seesHistory ? (
+              <Link href="/admin/audit" className="dash-more text-sm font-medium">
+                {tr("ประวัติการแก้ไขทั้งหมด")}
+                <Icon name="arrow" size={18} />
+              </Link>
+            ) : null}
+          </div>
+          {events.length ? (
+            <ul className="divide-y divide-line">
+              {events.map((e) => (
+                <HistoryItem key={e.id} event={e} name={(e.actorId && people.get(e.actorId)) || null} tr={tr} lang={lang} />
+              ))}
             </ul>
-          </section>
-        </div>
+          ) : (
+            <Empty icon="history">{tr("ยังไม่มีประวัติ")}</Empty>
+          )}
+        </section>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
 // label/short เป็นคีย์ของพจนานุกรม (lib/i18n/dict.ts หมวด nav) เพื่อให้สลับภาษาได้
 export const STUDENT_NAV = [
   { href: "/", label: "home", short: "homeShort", icon: "home" },
-  { href: "/quests", label: "quests", short: "questsShort", icon: "grid" },
+  { href: "/topics", label: "quests", short: "questsShort", icon: "grid" },
   { href: "/search", label: "search", short: "searchShort", icon: "search" },
 ] as const;
 

@@ -1,9 +1,10 @@
 // POST /api/admin/media/:id/status  เปลี่ยนสถานะด่วนจากรายการสื่อ (Admin เท่านั้น)
-//   body { action: "publish_now" }  เผยแพร่ทันที (ต้องมีวิดีโออย่างน้อย 1 ไฟล์)
+//   body { action: "publish_now" }  เผยแพร่ทันที (ต้องมีคลิปที่บันทึกแล้วหรือวิดีโอ)
 //   body { action: "unpublish" }    ยกเลิกเผยแพร่ -> กลับเป็นฉบับร่าง (นักศึกษามองไม่เห็นทันที)
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentProfile } from "@/lib/auth";
+import { getClip } from "@/lib/clips-admin";
 import { mapDbError } from "@/lib/media-server";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -20,6 +21,7 @@ type Existing = {
   video_169_path: string | null;
   video_916_path: string | null;
   deleted_at: string | null;
+  clip_id?: string | null;
 };
 
 export async function POST(request: Request, { params }: Ctx) {
@@ -38,7 +40,7 @@ export async function POST(request: Request, { params }: Ctx) {
   const supabase = await createClient();
   const { data: existing } = await supabase
     .from("media")
-    .select("status, publish_at, unpublish_at, video_169_path, video_916_path, deleted_at")
+    .select("*")
     .eq("id", id)
     .maybeSingle<Existing>();
   if (!existing || existing.deleted_at)
@@ -50,9 +52,10 @@ export async function POST(request: Request, { params }: Ctx) {
       return NextResponse.json({ error: tr("สื่อนี้เป็นฉบับร่างอยู่แล้ว") }, { status: 409 });
     patch = { status: "draft" };
   } else {
-    if (!existing.video_169_path && !existing.video_916_path)
+    const hasVideo = !!(existing.video_169_path || existing.video_916_path);
+    if (!hasVideo && !(await getClip(supabase, existing.clip_id))?.published_path)
       return NextResponse.json(
-        { error: tr("ต้องอัปโหลดไฟล์วิดีโออย่างน้อย 1 ไฟล์ก่อนเผยแพร่ (เข้าไปที่หน้าแก้ไข)") },
+        { error: tr("ต้องมีคลิปที่บันทึกแล้วหรือวิดีโอก่อนเผยแพร่ (เข้าไปที่หน้าแก้ไข)") },
         { status: 400 },
       );
     const now = new Date();
